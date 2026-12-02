@@ -75,6 +75,11 @@ export async function warmNextTopic(input: { topicId: string }) {
   const user = await requireUser();
   input = parse(z.object({ topicId: id }), input);
 
+  // Only from a topic she can actually open: that keeps pre-writing to the
+  // one topic just past where she is, not any topic anyone names.
+  const access = await topicAccess(input.topicId, user.id);
+  if (!access?.allowed) return { ok: false as const };
+
   const topic = await getTopicHeader(input.topicId);
   if (!topic) return { ok: false as const };
 

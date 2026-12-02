@@ -342,11 +342,14 @@ export async function regenerateQuestions(input: {
   }
 
   try {
+    // Private to her, like questions from her own slides: one person asking
+    // for more must not grow the bank every other student is drawn from.
     await generateQuestions({
       userId: user.id,
       topicId: input.topicId,
       type: "mcq",
       count: input.count ?? 10,
+      ownerUserId: user.id,
     });
   } catch (error) {
     if (error instanceof AiError) {

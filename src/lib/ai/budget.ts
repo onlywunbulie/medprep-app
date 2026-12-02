@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { aiUsage, session as sessions } from "@/db/schema";
@@ -147,6 +147,14 @@ export async function assertWithinBudget(
     if (Number(app?.spent ?? 0) + RESERVE_MICROS > APP_DAILY_CEILING_MICROS) throw appBusy();
 
     if (address) {
+      // Count her spend under the address she is calling from now, not the
+      // one her account was made on. Otherwise accounts made from many
+      // addresses could all be used from one machine without its limit.
+      await tx
+        .update(sessions)
+        .set({ ipAddress: address, updatedAt: new Date() })
+        .where(and(eq(sessions.userId, userId), or(isNull(sessions.ipAddress), ne(sessions.ipAddress, address))));
+
       const fromAddress = inArray(
         aiUsage.userId,
         tx.select({ id: sessions.userId }).from(sessions).where(eq(sessions.ipAddress, address)),
