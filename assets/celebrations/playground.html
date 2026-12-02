@@ -1,0 +1,1883 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MedPrep Celebration Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a workbench. Moment list | the phone, playing the moment | the dials that shape it.
+   Stacks to one column on a phone: picker, phone, dials. */
+:root {
+  /* Lab chrome (follows the viewer's theme) */
+  --lab-bg: #f3f4f7;
+  --lab-panel: #ffffff;
+  --lab-ink: #141a22;
+  --lab-muted: #5d6876;
+  --lab-line: #dfe3ea;
+  --lab-field: #f3f5f8;
+  --lab-accent: #c8102e;
+  --lab-ok: #16794a;
+  --lab-ok-soft: #e6f4ec;
+  --lab-shadow: 0 1px 2px rgb(13 20 28 / .06), 0 8px 24px rgb(13 20 28 / .06);
+
+  /* MedPrep tokens (the phone always shows the app's light look) */
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --raised: #f2f5f9;
+  --line: #dbe2ec;
+  --line-strong: #bcc7d6;
+  --ink: #0d141c;
+  --ink-muted: #56626f;
+  --ink-subtle: #8b95a3;
+  --primary: #c8102e;
+  --primary-active: #86081e;
+  --primary-soft: #fdeef0;
+  --primary-line: #f5c6cd;
+  --green: #16794a;
+  --green-soft: #e6f4ec;
+  --yellow: #f5c518;
+  --yellow-soft: #fff6d6;
+  --amber: #b45309;
+
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lab-bg: #0f1318; --lab-panel: #171c23; --lab-ink: #e8ecf1; --lab-muted: #98a3b1;
+    --lab-line: #29313b; --lab-field: #1f2630; --lab-accent: #ff5a72; --lab-ok: #4fc38a;
+    --lab-ok-soft: #173326; --lab-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --lab-bg: #0f1318; --lab-panel: #171c23; --lab-ink: #e8ecf1; --lab-muted: #98a3b1;
+  --lab-line: #29313b; --lab-field: #1f2630; --lab-accent: #ff5a72; --lab-ok: #4fc38a;
+  --lab-ok-soft: #173326; --lab-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: var(--font);
+  font-size: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--lab-accent); outline-offset: 2px; }
+
+.lab-head { max-width: 1320px; margin: 0 auto 18px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.lab-head h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+.lab-head p { margin: 4px 0 0; color: var(--lab-muted); max-width: 62ch; line-height: 1.45; }
+.store-note { font-size: 12px; color: var(--lab-muted); }
+.store-note.warn { color: var(--lab-accent); }
+
+.lab { max-width: 1320px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: 230px minmax(0, 400px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 1040px) { .lab { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); } .moments { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+
+.panel { background: var(--lab-panel); border: 1px solid var(--lab-line); border-radius: 14px; box-shadow: var(--lab-shadow); }
+
+/* Moment list */
+.moments { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 1040px) { .moments { flex-direction: row; flex-wrap: wrap; } }
+.moments h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--lab-muted); margin: 6px 8px 6px; width: 100%; }
+.moment-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent; background: none; cursor: pointer; min-width: 0; }
+.moment-btn:hover { background: var(--lab-field); }
+.moment-btn[aria-current="true"] { background: var(--lab-field); border-color: var(--lab-line); font-weight: 700; }
+.moment-btn .size { font-size: 11px; color: var(--lab-muted); font-weight: 500; }
+.badge { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 2px 6px; border-radius: 6px; white-space: nowrap; }
+.badge.saved { background: var(--lab-ok-soft); color: var(--lab-ok); }
+.badge.draft { background: var(--lab-field); color: var(--lab-muted); }
+
+/* Stage */
+.stage-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.phone { position: relative; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 380 / 760; max-height: 760px; border-radius: 44px; background: #0d141c; padding: 10px; box-shadow: var(--lab-shadow); }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 35px; overflow: hidden; background: var(--canvas); color: var(--ink); font-family: var(--font); container-type: inline-size; }
+.screen canvas.confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+.play-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.lab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--lab-line); background: var(--lab-panel); font-weight: 700; cursor: pointer; }
+.lab-btn:hover { background: var(--lab-field); }
+.lab-btn.primary { background: var(--lab-accent); border-color: var(--lab-accent); color: #fff; }
+.lab-btn.primary:hover { filter: brightness(.95); }
+.lab-btn:disabled { opacity: .45; cursor: not-allowed; }
+.steps { padding: 14px 16px; }
+.steps h3 { margin: 0 0 6px; font-size: 13px; }
+.steps ol { margin: 0; padding-left: 18px; color: var(--lab-muted); line-height: 1.5; }
+.steps p { margin: 0 0 8px; color: var(--lab-muted); line-height: 1.45; }
+
+/* Dials */
+.dials { padding: 4px 0 8px; min-width: 0; }
+.dials-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--lab-line); }
+.dials-head h2 { margin: 0; font-size: 16px; }
+.dials-head .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.save-status { font-size: 12px; color: var(--lab-muted); width: 100%; }
+details.group { border-bottom: 1px solid var(--lab-line); }
+details.group summary { cursor: pointer; padding: 12px 16px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+details.group summary::after { content: "+"; color: var(--lab-muted); }
+details.group[open] summary::after { content: "–"; }
+.fields { padding: 0 16px 14px; display: grid; gap: 12px 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label, .field .label { font-size: 12px; color: var(--lab-muted); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--mono); color: var(--lab-ink); font-variant-numeric: tabular-nums; }
+.field input[type=range] { width: 100%; accent-color: var(--lab-accent); }
+.field select, .field input[type=text] { width: 100%; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--lab-line); background: var(--lab-field); }
+.field.toggle { flex-direction: row; align-items: center; justify-content: space-between; }
+.switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+.switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--lab-line); transition: background .2s; pointer-events: none; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
+.switch input:checked + span { background: var(--lab-accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--lab-accent); outline-offset: 2px; }
+.global { display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 16px; align-items: center; border-bottom: 1px solid var(--lab-line); }
+.global .field.toggle { gap: 8px; }
+.hint { font-size: 12px; color: var(--lab-muted); padding: 0 16px 12px; line-height: 1.45; }
+
+/* ───── MedPrep look inside the phone ───── */
+.app { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 46px 16px 0; gap: 14px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.m-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.m-head h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.m-chips { display: flex; gap: 8px; }
+.m-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); box-shadow: 0 4px 0 0 var(--line); background: var(--surface); font-weight: 700; font-size: 14px; }
+.roll { display: inline-block; position: relative; height: 1.2em; line-height: 1.2em; overflow: hidden; vertical-align: bottom; font-variant-numeric: tabular-nums; }
+.roll-in { display: block; }
+.roll-in span { display: block; height: 1.2em; }
+.m-banner { border-radius: 16px; background: var(--primary); color: #fff; padding: 14px 16px; box-shadow: 0 4px 0 0 var(--primary-active); }
+.m-banner h4 { margin: 2px 0 0; font-size: 18px; font-weight: 800; line-height: 1.25; }
+.m-path { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 10px; }
+.m-node { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; box-shadow: 0 5px 0 0 var(--primary-active); }
+.m-node.locked { background: var(--raised); color: var(--ink-subtle); box-shadow: 0 5px 0 0 var(--line-strong); }
+.m-tabs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: 14px; }
+.m-tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 6px; font-size: 12px; font-weight: 700; color: var(--ink-subtle); }
+.m-tabs div.on { background: var(--primary-soft); color: var(--primary); }
+.m-tabs div:not(.on) svg { opacity: .5; }
+.m-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; border-radius: 10px; border: 0; background: var(--primary); color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 4px 0 0 var(--primary-active); }
+.m-btn.secondary { background: var(--surface); color: var(--ink); border: 2px solid var(--line); box-shadow: 0 4px 0 0 var(--line); }
+.m-btn.quiet { background: none; color: var(--ink-muted); box-shadow: none; min-height: 40px; font-size: 14px; }
+.m-btn.yellow { background: var(--yellow); color: var(--ink); box-shadow: 0 4px 0 0 #c99c00; }
+.m-card { border: 2px solid var(--line); border-radius: 16px; background: var(--surface); padding: 20px; }
+.m-dim { position: absolute; inset: 0; background: rgb(13 20 28 / .4); opacity: 0; z-index: 20; }
+.m-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--surface); border-radius: 28px 28px 0 0; padding: 12px 20px 30px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; transform: translateY(105%); }
+.m-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line-strong); margin-bottom: 6px; }
+.m-full { position: absolute; inset: 0; z-index: 30; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 24px 36px; gap: 12px; opacity: 0; }
+.m-full .glow { position: absolute; inset: 0; background: radial-gradient(60% 38% at 50% 38%, var(--yellow-soft), transparent 70%); opacity: 0; pointer-events: none; }
+.m-toast { position: absolute; top: 46px; left: 12px; right: 12px; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgb(13 20 28 / .14); transform: translateY(-160%); }
+.m-toast b { display: block; font-size: 15px; }
+.m-toast small { display: block; color: var(--ink-muted); font-size: 13px; margin-top: 1px; }
+.bolt-disc { display: grid; place-items: center; border-radius: 50%; background: var(--yellow-soft); color: var(--yellow); flex-shrink: 0; }
+.week { display: flex; gap: 8px; justify-content: center; }
+.week .d { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink-subtle); }
+.week .c { width: 30px; height: 30px; border-radius: 50%; background: var(--raised); display: grid; place-items: center; color: var(--yellow); }
+.week .c > * { opacity: 0; transform: scale(.4); }
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.stat { border-radius: 10px; background: var(--raised); padding: 10px 12px; text-align: left; }
+.stat b { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; font-weight: 700; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: .06em; }
+.next-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--raised); text-align: left; }
+.next-row .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--line-strong); color: var(--ink-subtle); flex-shrink: 0; }
+.next-row b { display: block; font-size: 15px; }
+.next-row small { color: var(--ink-muted); font-size: 13px; }
+.ring { position: relative; width: 150px; height: 150px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 38px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stamp { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 800; font-size: 15px; letter-spacing: .02em; opacity: 0; }
+.big-num { font-size: 76px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.share-row { display: flex; gap: 10px; width: 100%; }
+.share-row > * { flex: 1; }
+.hidden-part { display: none !important; }
+
+/* ───── Depth, glow and light (driven by the Depth dials) ───── */
+.screen { --glow: .6; --depth: .6; --glow-rgb: 245 197 24; }
+.hero { display: inline-grid; place-items: center; line-height: 0; }
+.hero img, .hero .lot { width: 100%; height: 100%; display: block; }
+.hero.three img, .hero.anim .lot {
+  filter: drop-shadow(0 calc(var(--depth) * 10px) calc(var(--depth) * 12px) rgb(13 20 28 / calc(var(--depth) * .22)))
+          drop-shadow(0 0 calc(var(--glow) * 18px) rgb(var(--glow-rgb) / calc(var(--glow) * .75)));
+}
+/* Your 3D icons: stacked layers so single parts can move */
+.hero.clay .stack { position: relative; width: 100%; height: 100%;
+  filter: drop-shadow(0 calc(var(--depth) * 8px) calc(var(--depth) * 10px) rgb(13 20 28 / calc(var(--depth) * .2)))
+          drop-shadow(0 0 calc(var(--glow) * 16px) rgb(var(--glow-rgb) / calc(var(--glow) * .6))); }
+.hero.clay .stack > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero.clay .shine { pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .6) 50%, transparent 62%) no-repeat;
+  background-size: 300% 100%; background-position: 120% 0;
+  -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; }
+.hero.clay .spark { position: absolute; width: 18%; height: 18%; margin: -9% 0 0 -9%; inset: auto; color: #fff; opacity: 0; pointer-events: none; }
+.hero.clay .spark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 3px rgb(255 214 90 / .9)); }
+.gallery { position: absolute; inset: 0; padding: 48px 14px 20px; overflow-y: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 6px; align-content: start; }
+.gallery button { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px 8px; border-radius: 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+.gallery button:focus-visible { outline: 2px solid var(--primary); }
+.gallery h3 { grid-column: 1 / -1; margin: 0 4px 6px; font-size: 18px; font-weight: 800; color: var(--ink); }
+.gallery p { grid-column: 1 / -1; margin: -4px 4px 8px; font-size: 13px; color: var(--ink-muted); }
+.bolt-disc {
+  background: radial-gradient(circle at 35% 28%, #fffbe8 0%, var(--yellow-soft) 45%, #ffe7a0 100%);
+  box-shadow: 0 0 calc(var(--glow) * 38px) calc(var(--glow) * 6px) rgb(var(--glow-rgb) / calc(var(--glow) * .45)),
+              inset 0 -6px 14px rgb(201 156 0 / calc(var(--depth) * .28)),
+              inset 0 3px 6px rgb(255 255 255 / .8);
+}
+.bolt-disc.plain { background: none; box-shadow: none; }
+.m-card { box-shadow: 0 calc(var(--depth) * 14px) calc(var(--depth) * 34px) rgb(13 20 28 / calc(var(--depth) * .12)), 0 2px 0 0 var(--line); }
+.m-toast { box-shadow: 0 calc(6px + var(--depth) * 14px) calc(16px + var(--depth) * 30px) rgb(13 20 28 / calc(.08 + var(--depth) * .14)); }
+.m-sheet { box-shadow: 0 -12px 40px rgb(13 20 28 / calc(var(--depth) * .18)); }
+.screen.gloss .m-btn:not(.quiet), .screen.gloss .m-node, .screen.gloss .m-banner, .screen.gloss .tick-disc {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / .22), rgb(255 255 255 / 0) 55%);
+}
+.tick-disc { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  box-shadow: 0 0 calc(var(--glow) * 34px) calc(var(--glow) * 4px) rgb(var(--glow-rgb) / calc(var(--glow) * .5)), 0 5px 0 0 rgb(0 0 0 / .18); }
+.rays { position: absolute; left: 50%; width: 520px; height: 520px; margin-left: -260px; pointer-events: none; opacity: 0;
+  background: repeating-conic-gradient(rgb(var(--glow-rgb) / .22) 0deg 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 62%); mask: radial-gradient(circle, #000 0 18%, transparent 62%); }
+.m-card > *, .m-sheet > * { position: relative; }
+.m-chip .hero.line, .bolt-disc .hero.line, .week .hero.line { color: var(--yellow); }
+.m-card { position: relative; overflow: hidden; }
+.lab-credits { max-width: 1320px; margin: 18px auto 0; font-size: 12px; color: var(--lab-muted); line-height: 1.5; }
+.listen { margin-top: 6px; align-self: flex-start; min-height: 30px; padding: 0 10px; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .rays { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .switch span, .switch span::after { transition: none; } }
+</style>
+
+<header class="lab-head">
+  <div>
+    <h1>MedPrep Celebration Lab</h1>
+    <p>Pick a moment, press Play, and shape it with the dials. Every change replays it. When a moment feels right, press Save — Claude reads the saved settings and builds exactly that into MedPrep.</p>
+  </div>
+  <div class="store-note" id="storeNote">Connecting to saved settings…</div>
+</header>
+
+<main class="lab">
+  <nav class="panel moments" id="momentList" aria-label="Moments"><h2>Moments</h2></nav>
+
+  <section class="stage-col">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <div class="play-row">
+      <button class="lab-btn primary" id="playBtn" type="button">▶ Play</button>
+      <button class="lab-btn" id="resetStageBtn" type="button">Show start</button>
+    </div>
+    <div class="panel steps" id="steps"></div>
+  </section>
+
+  <section class="panel dials" id="dials" aria-label="Dials"></section>
+</main>
+<p class="lab-credits">Your 3D icons: made by you with Gemini; animated in code (no extra files or licences). Older options: 3D icons: Microsoft Fluent Emoji (MIT licence). Animated icons: Google Noto Animated Emoji (CC BY 4.0, needs a credit line in the app). Sounds: Pixabay (Pixabay Content License: free, no credit needed). Older sounds: Kenney (CC0). Line icons: Phosphor.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ───────────── Icons (Phosphor paths, 256 viewBox) ───────────── */
+const P = {
+  boltFill: "M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z",
+  check: "M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z",
+  book: "M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z",
+  lock: "M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Zm32-84H96V56a32,32,0,0,1,64,0Z",
+  lockOpen: "M208,80H96V56a32,32,0,0,1,32-32c15.37,0,29.2,11,32.16,25.59a8,8,0,0,0,15.68-3.18C171.32,24.15,151.2,8,128,8A48.05,48.05,0,0,0,80,56V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80Zm-80,84a12,12,0,1,1,12-12A12,12,0,0,1,128,164Z",
+  arrow: "M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z",
+  share: "M176,156a43.78,43.78,0,0,0-29.09,11L106.1,140.8a44.070,44.070,0,0,0,0-25.6L146.91,89a43.83,43.83,0,1,0-13-20.17L93.09,95a44,44,0,1,0,0,65.94L133.9,187.2A44,44,0,1,0,176,156Zm0-120a20,20,0,1,1-20,20A20,20,0,0,1,176,36ZM64,148a20,20,0,1,1,20-20A20,20,0,0,1,64,148Zm112,72a20,20,0,1,1,20-20A20,20,0,0,1,176,220Z",
+  capFill: "M176,207.24a119,119,0,0,0,16-7.73V240a8,8,0,0,1-16,0Zm11.76-88.43-56-29.87a8,8,0,0,0-7.52,14.12L171,128l17-9.06Zm64-29.87-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.870v48.42a15.910,15.910,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V130.67L171,128l-43,22.93L43.83,106l0,0L25,96,128,41.07,231,96l-18.78,10-.06,0L188,118.94a8,8,0,0,1,4,6.93v73.64a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12Z",
+  chat: "M216,48H40A16,16,0,0,0,24,64V224a15.85,15.85,0,0,0,9.24,14.5A16.13,16.13,0,0,0,40,240a15.89,15.89,0,0,0,10.25-3.78l.09-.07L83,208H216a16,16,0,0,0,16-16V64A16,16,0,0,0,216,48ZM40,224h0ZM216,192H80a8,8,0,0,0-5.23,1.95L40,224V64H216ZM88,112a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H96A8,8,0,0,1,88,112Zm0,32a8,8,0,0,1,8-8h64a8,8,0,1,1,0,16H96A8,8,0,0,1,88,144Z",
+  exam: "M216,40H40A16,16,0,0,0,24,56V216a8,8,0,0,0,11.58,7.16L64,208.94l28.42,14.22a8,8,0,0,0,7.16,0L128,208.94l28.42,14.22a8,8,0,0,0,7.16,0L192,208.94l28.42,14.22A8,8,0,0,0,232,216V56A16,16,0,0,0,216,40Zm0,163.06-20.420-10.22a8,8,0,0,0-7.16,0L160,207.06l-28.42-14.22a8,8,0,0,0-7.16,0L96,207.06,67.58,192.84a8,8,0,0,0-7.16,0L40,203.06V56H216ZM60.420,167.16a8,8,0,0,0,10.74-3.58L76.94,152h38.12l5.78,11.58a8,8,0,1,0,14.32-7.16l-32-64a8,8,0,0,0-14.32,0l-32,64A8,8,0,0,0,60.42,167.16ZM96,113.89,107.06,136H84.94ZM136,128a8,8,0,0,1,8-8h16V104a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16H176v16a8,8,0,0,1-16,0V136H144A8,8,0,0,1,136,128Z",
+  file: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-42.34-77.66a8,8,0,0,1-11.32,11.32L136,139.31V184a8,8,0,0,1-16,0V139.31l-10.34,10.35a8,8,0,0,1-11.32-11.32l24-24a8,8,0,0,1,11.32,0Z",
+};
+P.trophy = "M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.230,58.44-25.640,68.08-55.580H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z";
+P.star = "M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z";
+const icon = (d, size = 20, extra = "") =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" ${extra}><path d="${d}"/></svg>`;
+
+/* ───────────── Hero icons: line, 3D or animated ───────────── */
+const THREE_D = ["bolt", "fire", "trophy", "party-popper", "glowing-star", "star", "books", "open-book", "sports-medal", "gold-medal", "check", "locked", "unlocked", "grad-cap", "bullseye", "sparkles", "confetti-ball", "crown", "gem", "rocket", "hundred", "clapping", "biceps", "fireworks", "stethoscope", "brain", "calendar"];
+const ANIMATED = ["bolt", "fire", "party-popper", "trophy", "glowing-star", "sparkles", "hundred", "confetti-ball", "gold-medal", "check", "rocket", "partying-face"];
+const LINE = { bolt: P.boltFill, check: P.check, trophy: P.trophy, star: P.star, "glowing-star": P.star, locked: P.lock, unlocked: P.lockOpen, "open-book": P.book, books: P.book, "grad-cap": P.capFill };
+const ICON_NAMES = [...new Set([...THREE_D, ...ANIMATED])].sort();
+
+/* Your 3D icons (made with Gemini). Each is a stack of layers on the same square
+   canvas: "base" plus any part that moves on its own. Origins are % of the canvas. */
+const CLAY = {
+  "streak-daily":     { label: "Bolt (streak goes up)",          layers: ["base"] },
+  "streak-milestone": { label: "Gold badge (streak milestone)",  layers: ["base"] },
+  "lesson-complete":  { label: "Red book (lesson complete)",     layers: ["base", "badge"] },
+  "topic-passed":     { label: "Stethoscope (topic passed)",     layers: ["base", "badge"] },
+  "course-finished":  { label: "Trophy (unit or course done)",   layers: ["base"] },
+  "jump-passed":      { label: "Paper and rocket (jump paper)",  layers: ["base", "tick", "rocket"] },
+  "mock-passed":      { label: "Clipboard (mock exam passed)",   layers: ["base", "tick", "star"] },
+  "topic-mastered":   { label: "Crown (topic mastered)",         layers: ["base", "gem"] },
+  "first-time":       { label: "Party popper (first time)",      layers: ["cone", "confetti"] },
+  "streak-lost":      { label: "Broken bolt (streak lost)",      layers: ["bottom", "top"] },
+};
+/* When "Your 3D icons" is picked with an older icon name, use the closest of yours. */
+const CLAY_ALIAS = { bolt: "streak-daily", trophy: "course-finished", crown: "topic-mastered", "party-popper": "first-time",
+  stethoscope: "topic-passed", rocket: "jump-passed", check: "mock-passed", "gold-medal": "streak-milestone", "sports-medal": "streak-milestone", books: "lesson-complete", "open-book": "lesson-complete" };
+const iconOptions = [
+  ...Object.entries(CLAY).map(([k, c]) => [k, c.label, "Your 3D icons"]),
+  ...ICON_NAMES.map((n) => [n, n.replace(/-/g, " "), "Emoji packs"]),
+];
+const styleOptions = [["clay", "Your 3D icons (animated)"], ["anim", "Animated (Google Noto)"], ["3d", "3D (Microsoft Fluent)"], ["line", "Flat line (current app)"]];
+function clayIcon(key, size, attrs) {
+  const c = CLAY[key], first = `clay/${key}-${c.layers[0]}.webp`;
+  return `<span class="hero clay" data-clay="${key}" style="width:${size}px;height:${size}px" ${attrs}><span class="stack">${
+    c.layers.map((l) => `<img data-part="${l}" src="clay/${key}-${l}.webp" alt="" draggable="false">`).join("")
+  }<span class="shine" style="--mask:url('${first}')"></span></span></span>`;
+}
+function heroIcon(name, style, size, attrs = "") {
+  if (style === "clay" && (CLAY[name] || CLAY_ALIAS[name])) return clayIcon(CLAY[name] ? name : CLAY_ALIAS[name], size, attrs);
+  if (CLAY[name]) return clayIcon(name, size, attrs);
+  if (style === "clay") style = "3d";
+  if (style === "anim" && ANIMATED.includes(name))
+    return `<span class="hero anim" style="width:${size}px;height:${size}px" ${attrs}><span class="lot" data-lottie="${name}"></span></span>`;
+  if (style !== "line" && THREE_D.includes(name))
+    return `<span class="hero three" style="width:${size}px;height:${size}px" ${attrs}><img src="icons/${name}.png" alt=""></span>`;
+  if (ANIMATED.includes(name) && style !== "line")
+    return `<span class="hero anim" style="width:${size}px;height:${size}px" ${attrs}><span class="lot" data-lottie="${name}"></span></span>`;
+  return `<span class="hero line" style="width:${size}px;height:${size}px" ${attrs}>${icon(LINE[name] || P.boltFill, size)}</span>`;
+}
+const lottieData = new Map();
+async function loadLottie(name) {
+  if (!lottieData.has(name)) lottieData.set(name, fetch(`anim/${name}.json`).then((r) => r.json()).catch(() => null));
+  return lottieData.get(name);
+}
+/* Mounts every animated icon on screen, paused on its first frame. */
+async function mountLotties(root, liveRun) {
+  if (!window.lottie) return;
+  for (const node of root.querySelectorAll("[data-lottie]")) {
+    const data = await loadLottie(node.dataset.lottie);
+    if (!data || !node.isConnected || liveRun !== runId) continue;
+    node.innerHTML = "";
+    node._anim = window.lottie.loadAnimation({ container: node, renderer: "svg", loop: false, autoplay: false, animationData: structuredClone(data) });
+  }
+}
+/* Plays a hero's animation (if animated) from the start. */
+function playHero(heroEl, loop) {
+  const clay = heroEl?.matches?.("[data-clay]") ? heroEl : heroEl?.querySelector?.("[data-clay]");
+  if (clay) return playClay(clay, loop);
+  const lot = heroEl?.querySelector?.("[data-lottie]") || (heroEl?.matches?.("[data-lottie]") ? heroEl : null);
+  const a = lot?._anim; if (!a) return;
+  a.loop = !!loop; a.goToAndPlay(0, true);
+}
+
+/* ───────────── Micro-animations for your 3D icons ─────────────
+   Each recipe moves the whole stack and/or single parts. Everything returns to rest. */
+const SPARK = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z"/></svg>`;
+const OUT = "cubic-bezier(.2,.8,.2,1)", INOUT = "cubic-bezier(.45,0,.25,1)";
+function sparks(hero, points, delay = 0, colour = "#fff") {
+  points.forEach(([x, y, s = 1], i) => {
+    const n = el(`<span class="spark" style="left:${x}%;top:${y}%;color:${colour}">${SPARK}</span>`);
+    hero.querySelector(".stack").appendChild(n);
+    n.animate([
+      { opacity: 0, transform: `scale(0) rotate(0deg)` },
+      { opacity: 1, transform: `scale(${s}) rotate(45deg)`, offset: .4 },
+      { opacity: 0, transform: `scale(0) rotate(90deg)` },
+    ], { duration: 650, delay: delay + i * 90, easing: OUT, fill: "both" }).finished.then(() => n.remove(), () => n.remove());
+  });
+}
+function shine(hero, delay = 350) {
+  const s = hero.querySelector(".shine");
+  s.animate([{ opacity: 1, backgroundPosition: "120% 0" }, { opacity: 1, backgroundPosition: "-20% 0" }],
+    { duration: 700, delay, easing: INOUT });
+}
+function idle(stack, size) {
+  if (size < 40) return;
+  stack.animate([{ transform: "translateY(0)" }, { transform: "translateY(-3%)" }, { transform: "translateY(0)" }],
+    { duration: 3000, iterations: Infinity, easing: "ease-in-out", composite: "add", delay: 1400 });
+}
+const RECIPES = {
+  "streak-daily"(h, p) {           // charges up: jolt, squash on landing, two flickers of light
+    p.stack.style.transformOrigin = "50% 95%";
+    p.stack.animate([
+      { transform: "translateY(0) scale(1, 1)" },
+      { transform: "translateY(2%) scale(1.06, .9)", offset: .15 },
+      { transform: "translateY(-12%) scale(.94, 1.08)", offset: .4 },
+      { transform: "translateY(0) scale(1.07, .92)", offset: .65 },
+      { transform: "translateY(0) scale(1, 1)" },
+    ], { duration: 820, easing: INOUT });
+    p.base.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.35)" }, { filter: "brightness(1)" }, { filter: "brightness(1.25)" }, { filter: "brightness(1)" }],
+      { duration: 700, delay: 250 });
+    sparks(h, [[28, 22, 1], [76, 30, .8], [70, 80, .7]], 300);
+    shine(h, 450);
+  },
+  "streak-started"(h, p) {         // the egg wobbles, then light bursts from the crack
+    p.stack.style.transformOrigin = "50% 92%";
+    p.stack.animate([
+      { transform: "rotate(0)" }, { transform: "rotate(-9deg)", offset: .18 }, { transform: "rotate(8deg)", offset: .38 },
+      { transform: "rotate(-5deg)", offset: .56 }, { transform: "rotate(2deg)", offset: .74 }, { transform: "rotate(0)" },
+    ], { duration: 900, easing: "ease-in-out" });
+    p.stack.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }],
+      { duration: 420, delay: 820, easing: OUT, composite: "add" });
+    p.base.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.3)" }, { filter: "brightness(1)" }], { duration: 500, delay: 820 });
+    sparks(h, [[62, 18, 1.1], [84, 8, .8], [40, 14, .7], [76, 36, .6]], 860);
+  },
+  "streak-milestone"(h, p) {       // spins once like a coin, then a glint crosses it
+    p.stack.animate([
+      { transform: "perspective(500px) rotateY(0)" }, { transform: "perspective(500px) rotateY(360deg)" },
+    ], { duration: 900, easing: "cubic-bezier(.3,.1,.2,1)" });
+    shine(h, 850);
+    sparks(h, [[30, 18, 1], [74, 24, .8], [56, 62, .6]], 950);
+  },
+  "lesson-complete"(h, p) {        // book bobs, the tick badge pops out and settles
+    p.stack.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5%)" }, { transform: "translateY(0)" }],
+      { duration: 700, easing: INOUT });
+    p.badge.style.transformOrigin = "74% 17%";
+    p.badge.animate([
+      { transform: "scale(1) rotate(0)" }, { transform: "scale(1.45) rotate(-14deg)", offset: .35 },
+      { transform: "scale(.92) rotate(5deg)", offset: .65 }, { transform: "scale(1) rotate(0)" },
+    ], { duration: 650, delay: 220, easing: INOUT });
+    sparks(h, [[86, 6, .8], [64, 4, .6]], 380);
+    shine(h, 500);
+  },
+  "topic-passed"(h, p) {           // hangs and sways; the tick beats twice like a heart
+    p.stack.style.transformOrigin = "50% 4%";
+    p.stack.animate([
+      { transform: "rotate(0)" }, { transform: "rotate(5deg)", offset: .25 }, { transform: "rotate(-4deg)", offset: .55 },
+      { transform: "rotate(1.5deg)", offset: .8 }, { transform: "rotate(0)" },
+    ], { duration: 1300, easing: "ease-in-out" });
+    p.badge.style.transformOrigin = "45% 42%";
+    p.badge.animate([
+      { transform: "scale(1)" }, { transform: "scale(1.28)", offset: .14 }, { transform: "scale(1)", offset: .3 },
+      { transform: "scale(1.16)", offset: .44 }, { transform: "scale(1)", offset: .62 }, { transform: "scale(1)" },
+    ], { duration: 1000, delay: 150, easing: "ease-out" });
+  },
+  "course-finished"(h, p) {        // hops, tilts both ways, lands with a squash
+    p.stack.style.transformOrigin = "50% 92%";
+    p.stack.animate([
+      { transform: "translateY(0) rotate(0) scale(1, 1)" },
+      { transform: "translateY(1%) rotate(0) scale(1.05, .93)", offset: .12 },
+      { transform: "translateY(-14%) rotate(-7deg) scale(.97, 1.04)", offset: .38 },
+      { transform: "translateY(-10%) rotate(6deg) scale(1, 1)", offset: .58 },
+      { transform: "translateY(0) rotate(0) scale(1.06, .94)", offset: .8 },
+      { transform: "translateY(0) rotate(0) scale(1, 1)" },
+    ], { duration: 1000, easing: "ease-in-out" });
+    sparks(h, [[16, 14, 1], [86, 20, .9], [50, 2, .7], [12, 60, .6], [90, 64, .6]], 380, "#fff6d6");
+    shine(h, 780);
+  },
+  "jump-passed"(h, p) {            // the rocket fires, lifts off the corner, hovers, lands back
+    p.rocket.style.transformOrigin = "67% 20%";
+    p.rocket.animate([
+      { transform: "translate(0, 0) rotate(0)", filter: "brightness(1)" },
+      { transform: "translate(1%, 1%) rotate(0)", filter: "brightness(1.15)", offset: .12 },
+      { transform: "translate(9%, -12%) rotate(4deg)", filter: "brightness(1.25)", offset: .4 },
+      { transform: "translate(8%, -11%) rotate(-2deg)", offset: .5 },
+      { transform: "translate(9.5%, -12.5%) rotate(3deg)", offset: .6 },
+      { transform: "translate(0, 0) rotate(0)", filter: "brightness(1)" },
+    ], { duration: 1300, easing: "ease-in-out" });
+    p.stack.style.transformOrigin = "50% 95%";
+    p.stack.animate([{ transform: "skewX(0)" }, { transform: "skewX(-2deg)" }, { transform: "skewX(1.5deg)" }, { transform: "skewX(0)" }],
+      { duration: 900, delay: 120, easing: "ease-in-out" });
+    p.tick.style.transformOrigin = "50% 59%";
+    p.tick.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)" }, { transform: "scale(.95)" }, { transform: "scale(1)" }],
+      { duration: 500, delay: 1150, easing: INOUT });
+  },
+  "mock-passed"(h, p) {            // the tick stamps down, the board bumps, the star spins
+    p.tick.style.transformOrigin = "50% 59%";
+    p.tick.animate([
+      { transform: "scale(1.9) rotate(-10deg)", opacity: 0 },
+      { transform: "scale(.88) rotate(2deg)", opacity: 1, offset: .55 },
+      { transform: "scale(1.04) rotate(0)", opacity: 1, offset: .78 },
+      { transform: "scale(1) rotate(0)", opacity: 1 },
+    ], { duration: 520, easing: "cubic-bezier(.5,0,.75,0)", fill: "backwards" });
+    p.stack.animate([{ transform: "translateY(0) scale(1)" }, { transform: "translateY(2%) scale(1.02, .97)" }, { transform: "translateY(0) scale(1)" }],
+      { duration: 260, delay: 290, easing: OUT });
+    p.star.style.transformOrigin = "67% 33%";
+    p.star.animate([{ transform: "rotate(0) scale(1)" }, { transform: "rotate(216deg) scale(1.5)", offset: .5 }, { transform: "rotate(360deg) scale(1)" }],
+      { duration: 700, delay: 480, easing: INOUT });
+    sparks(h, [[70, 26, .7]], 760, "#fff6d6");
+  },
+  "topic-mastered"(h, p) {         // drops onto the head, tilts proudly, the gem flashes
+    p.stack.style.transformOrigin = "50% 90%";
+    p.stack.animate([
+      { transform: "translateY(-22%) rotate(-8deg)", opacity: 0 },
+      { transform: "translateY(0) rotate(-8deg) scale(1.08, .9)", opacity: 1, offset: .45 },
+      { transform: "translateY(-4%) rotate(5deg) scale(1)", offset: .7 },
+      { transform: "translateY(0) rotate(0)", opacity: 1 },
+    ], { duration: 900, easing: "ease-in-out" });
+    p.gem.style.transformOrigin = "49% 62%";
+    p.gem.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.25)", filter: "brightness(1.4)" }, { transform: "scale(1)", filter: "brightness(1)" }],
+      { duration: 500, delay: 780, easing: INOUT });
+    sparks(h, [[56, 52, 1], [20, 10, .7], [80, 10, .7], [50, 4, .8]], 820);
+  },
+  "first-time"(h, p) {             // the popper kicks back and the confetti bursts out
+    p.cone.style.transformOrigin = "14% 94%";
+    p.cone.animate([
+      { transform: "translate(0, 0) rotate(0)" }, { transform: "translate(-4%, 4%) rotate(-7deg)", offset: .2 },
+      { transform: "translate(1%, -1%) rotate(2deg)", offset: .55 }, { transform: "translate(0, 0) rotate(0)" },
+    ], { duration: 700, easing: "ease-out" });
+    p.confetti.style.transformOrigin = "58% 36%";
+    p.confetti.animate([
+      { transform: "scale(.25) rotate(-20deg)", opacity: 0 },
+      { transform: "scale(1.15) rotate(6deg)", opacity: 1, offset: .45 },
+      { transform: "scale(.97) rotate(-2deg)", opacity: 1, offset: .75 },
+      { transform: "scale(1) rotate(0)", opacity: 1 },
+    ], { duration: 800, delay: 90, easing: OUT, fill: "backwards" });
+  },
+  "streak-lost"(h, p) {            // slow and gentle: the halves drift apart, droop, come back
+    p.top.style.transformOrigin = "50% 50%";
+    p.top.animate([
+      { transform: "translate(0, 0) rotate(0)" }, { transform: "translate(-3%, -3%) rotate(-6deg)", offset: .45 },
+      { transform: "translate(-2%, -1%) rotate(-4deg)", offset: .65 }, { transform: "translate(0, 0) rotate(0)" },
+    ], { duration: 2200, easing: "ease-in-out" });
+    p.bottom.style.transformOrigin = "51% 75%";
+    p.bottom.animate([
+      { transform: "translate(0, 0) rotate(0)" }, { transform: "translate(3%, 6%) rotate(7deg)", offset: .45 },
+      { transform: "translate(2%, 4%) rotate(5deg)", offset: .65 }, { transform: "translate(0, 0) rotate(0)" },
+    ], { duration: 2200, easing: "ease-in-out" });
+    p.stack.animate([{ filter: "saturate(1)" }, { filter: "saturate(.6) brightness(.95)" }, { filter: "saturate(1)" }], { duration: 2200 });
+  },
+};
+function playClay(hero, loop) {
+  const key = hero.dataset.clay, recipe = RECIPES[key];
+  const stack = hero.querySelector(".stack");
+  stack.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  stack.querySelectorAll(".spark").forEach((n) => n.remove());
+  if (!recipe || reduce) return;
+  const parts = { stack };
+  for (const img of stack.querySelectorAll("img[data-part]")) parts[img.dataset.part] = img;
+  parts.base = parts.base || stack.querySelector("img");
+  recipe(hero, parts);
+  const size = hero.getBoundingClientRect().width;
+  if (loop) { clearTimeout(hero._loop); hero._loop = setTimeout(() => hero.isConnected && playClay(hero, true), 3200); }
+  else idle(stack, size);
+}
+
+/* ───────────── Spring → easing curve ───────────── */
+const springCache = new Map();
+function spring(stiffness, damping, mass = 1) {
+  const key = stiffness + "|" + damping + "|" + mass;
+  if (springCache.has(key)) return springCache.get(key);
+  let x = 0, v = 0, t = 0;
+  const dt = 1 / 1000, xs = [];
+  while (t < 4) {
+    const a = (-stiffness * (x - 1) - damping * v) / mass;
+    v += a * dt; x += v * dt; t += dt;
+    xs.push(x);
+    if (t > 0.08 && Math.abs(x - 1) < 0.0015 && Math.abs(v) < 0.02) break;
+  }
+  const n = 40, pts = [];
+  for (let i = 0; i <= n; i++) {
+    const val = i === n ? 1 : xs[Math.min(xs.length - 1, Math.round((i / n) * (xs.length - 1)))];
+    pts.push(+val.toFixed(4));
+  }
+  const out = { easing: `linear(${pts.join(", ")})`, duration: Math.round(t * 1000) };
+  springCache.set(key, out);
+  return out;
+}
+
+/* ───────────── Sound (synthesised, no files) ───────────── */
+let audio = null;
+function ctx() {
+  if (!audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch { audio = null; } }
+  if (audio && audio.state === "suspended") audio.resume().catch(() => {});
+  return audio;
+}
+function tone(ac, out, { f, t0, dur, type = "sine", gain = 0.5, slideTo = null, attack = 0.005 }) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const SOUNDS = {
+  tick: (ac, out, p) => { const t = ac.currentTime; tone(ac, out, { f: 1320 * p, t0: t, dur: 0.09, type: "triangle", gain: 0.5 }); },
+  pop: (ac, out, p) => { const t = ac.currentTime; tone(ac, out, { f: 520 * p, slideTo: 980 * p, t0: t, dur: 0.12, type: "sine", gain: 0.6 }); },
+  chime: (ac, out, p) => { const t = ac.currentTime; tone(ac, out, { f: 1318.5 * p, t0: t, dur: 0.5, type: "triangle", gain: 0.45 }); tone(ac, out, { f: 1975.5 * p, t0: t + 0.11, dur: 0.7, type: "triangle", gain: 0.38 }); },
+  coin: (ac, out, p) => { const t = ac.currentTime; tone(ac, out, { f: 988 * p, t0: t, dur: 0.08, type: "square", gain: 0.18 }); tone(ac, out, { f: 1319 * p, t0: t + 0.08, dur: 0.38, type: "square", gain: 0.18 }); },
+  rise: (ac, out, p) => { const t = ac.currentTime; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(ac, out, { f: f * p, t0: t + i * 0.085, dur: 0.42, type: "triangle", gain: 0.4 })); },
+  sparkle: (ac, out, p) => { const t = ac.currentTime; [1568, 2093, 2637, 3136, 2637].forEach((f, i) => tone(ac, out, { f: f * p, t0: t + i * 0.05, dur: 0.25, type: "sine", gain: 0.22 })); },
+  fanfare: (ac, out, p) => {
+    const t = ac.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => tone(ac, out, { f: f * p, t0: t + i * 0.1, dur: 0.22, type: "sawtooth", gain: 0.12 }));
+    [523.25, 659.25, 783.99, 1046.5].forEach((f) => tone(ac, out, { f: f * p, t0: t + 0.32, dur: 1.1, type: "triangle", gain: 0.22, attack: 0.02 }));
+  },
+};
+/* Recorded sounds (Kenney, CC0): fetched once, decoded, then played instantly. */
+const buffers = new Map();
+function loadBuffer(name) {
+  const ac = ctx(); if (!ac) return Promise.resolve(null);
+  if (!buffers.has(name)) {
+    buffers.set(name, fetch(`sfx/${name}.mp3`).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).catch(() => null));
+  }
+  return buffers.get(name);
+}
+function playSound(style, volume, pitch) {
+  if (!style || style === "none") return;
+  const ac = ctx(); if (!ac) return;
+  const out = ac.createGain(); out.gain.value = volume; out.connect(ac.destination);
+  if (style.startsWith("k:")) {
+    loadBuffer(style.slice(2)).then((buf) => {
+      if (!buf) return;
+      const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = pitch;
+      src.connect(out); src.start();
+    });
+    return;
+  }
+  SOUNDS[style]?.(ac, out, pitch);
+}
+const KENNEY = {
+  "Jingles · steel drums": ["jingles_steel_0", "jingles_steel_1", "jingles_steel_2", "jingles_steel_3", "jingles_steel_4"],
+  "Jingles · pizzicato strings": ["jingles_pizzi_0", "jingles_pizzi_1", "jingles_pizzi_2", "jingles_pizzi_3", "jingles_pizzi_4"],
+  "Jingles · saxophone": ["jingles_sax_0", "jingles_sax_1", "jingles_sax_2", "jingles_sax_3", "jingles_sax_4"],
+  "Jingles · hits": ["jingles_hit_0", "jingles_hit_1", "jingles_hit_2", "jingles_hit_3", "jingles_hit_4"],
+  "Interface · confirm": ["confirmation_001", "confirmation_002", "confirmation_003", "confirmation_004"],
+  "Interface · glass": ["glass_001", "glass_002", "glass_003", "glass_004", "glass_005", "glass_006"],
+  "Interface · other": ["bong_001", "pluck_001", "pluck_002", "maximize_001", "maximize_003", "maximize_006", "select_005", "drop_002", "tick_002"],
+};
+
+/* ───────────── Haptics ───────────── */
+const HAPTICS = { light: [12], success: [10, 50, 22], strong: [35, 40, 70] };
+function buzz(kind) { try { navigator.vibrate?.(HAPTICS[kind] || HAPTICS.light); } catch {} }
+
+/* ───────────── Confetti ───────────── */
+const PALETTES = {
+  brand: ["#c8102e", "#f5c518", "#16794a", "#1d63c9", "#6a45c0", "#bf3579"],
+  gold: ["#f5c518", "#ffd95a", "#e9b100", "#fff0b0", "#ffffff"],
+  redgold: ["#c8102e", "#f5c518", "#86081e", "#ffd95a"],
+  soft: ["#fdeef0", "#fff6d6", "#e6f4ec", "#eaf1fc", "#f1ecfb", "#f5c518"],
+};
+const boltPath = new Path2D(P.boltFill);
+class Confetti {
+  constructor(screen) {
+    this.screen = screen;
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "confetti";
+    screen.appendChild(this.canvas);
+    this.g = this.canvas.getContext("2d");
+    this.parts = []; this.raf = 0;
+  }
+  size() {
+    const r = this.screen.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.w = r.width; this.h = r.height;
+    this.canvas.width = r.width * dpr; this.canvas.height = r.height * dpr;
+    this.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  burst(c, origin) {
+    this.size();
+    const shapes = c.shape === "mix" ? ["rect", "circle", "bolt"] : [c.shape];
+    const pal = PALETTES[c.palette] || PALETTES.brand;
+    const add = (x, y, angle, spreadDeg, n) => {
+      for (let i = 0; i < n; i++) {
+        const a = (angle + (Math.random() - 0.5) * spreadDeg) * Math.PI / 180;
+        const sp = c.power * (0.55 + Math.random() * 0.6);
+        this.parts.push({
+          x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          rot: Math.random() * 360, vr: (Math.random() - 0.5) * 18,
+          wob: Math.random() * 6.28, size: c.size * (0.7 + Math.random() * 0.6),
+          color: pal[(Math.random() * pal.length) | 0], shape: shapes[(Math.random() * shapes.length) | 0],
+          life: 0, max: c.duration * (0.75 + Math.random() * 0.35),
+        });
+      }
+    };
+    const n = Math.round(c.count);
+    if (c.origin === "cannons") {
+      add(0, this.h * 0.9, -60, c.spread, n / 2);
+      add(this.w, this.h * 0.9, -120, c.spread, n / 2);
+    } else if (c.origin === "rain") {
+      for (let i = 0; i < n; i++) add(Math.random() * this.w, -10, 90, 30, 1);
+    } else {
+      const ox = origin ? origin.x : this.w / 2, oy = origin ? origin.y : this.h * 0.42;
+      add(ox, oy, -90, c.spread, n);
+    }
+    this.gravity = c.gravity; this.drag = c.drag;
+    if (!this.raf) this.loop(performance.now());
+  }
+  loop(last) {
+    this.raf = requestAnimationFrame((now) => {
+      const dt = Math.min(40, now - last) / 16.67;
+      const g = this.g; g.clearRect(0, 0, this.w, this.h);
+      this.parts = this.parts.filter((p) => p.life < p.max && p.y < this.h + 40);
+      for (const p of this.parts) {
+        p.life += dt * 16.67;
+        p.vx *= Math.pow(this.drag, dt); p.vy = p.vy * Math.pow(this.drag, dt) + this.gravity * dt;
+        p.wob += 0.12 * dt; p.x += (p.vx + Math.sin(p.wob) * 0.6) * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        const fade = Math.min(1, (p.max - p.life) / (p.max * 0.25));
+        g.save(); g.globalAlpha = Math.max(0, fade); g.translate(p.x, p.y); g.rotate(p.rot * Math.PI / 180);
+        g.fillStyle = p.color;
+        if (p.shape === "circle") { g.beginPath(); g.arc(0, 0, p.size / 2.4, 0, 6.283); g.fill(); }
+        else if (p.shape === "bolt") { const s = p.size / 150; g.scale(s, s); g.translate(-128, -128); g.fill(boltPath); }
+        else { const flip = Math.abs(Math.cos(p.wob)); g.fillRect(-p.size / 2, -p.size / 4 * flip - 1, p.size, p.size / 2 * flip + 2); }
+        g.restore();
+      }
+      if (this.parts.length) this.loop(now); else { this.raf = 0; g.clearRect(0, 0, this.w, this.h); }
+    });
+  }
+  stop() { cancelAnimationFrame(this.raf); this.raf = 0; this.parts = []; this.g.clearRect(0, 0, this.canvas.width, this.canvas.height); }
+}
+
+/* ───────────── Shared dials ───────────── */
+const feelDials = (o = {}) => ({
+  title: "Timing and feel", open: true, fields: [
+    { k: "stiffness", label: "Spring stiffness", type: "range", min: 60, max: 500, step: 5, d: o.stiffness ?? 180 },
+    { k: "damping", label: "Spring damping (lower = more bounce)", type: "range", min: 6, max: 50, step: 1, d: o.damping ?? 22 },
+    { k: "anticipation", label: "Build-up before the reveal", type: "range", min: 0, max: 1500, step: 50, unit: "ms", d: o.anticipation ?? 250 },
+    { k: "stagger", label: "Gap between steps", type: "range", min: 0, max: 800, step: 20, unit: "ms", d: o.stagger ?? 160 },
+    { k: "swell", label: "Swell size", type: "range", min: 1, max: 1.8, step: 0.02, unit: "×", d: o.swell ?? 1.22 },
+    { k: "rise", label: "Rise distance", type: "range", min: 0, max: 60, step: 2, unit: "px", d: o.rise ?? 14 },
+    { k: "countMs", label: "Number count-up time", type: "range", min: 200, max: 2500, step: 50, unit: "ms", d: o.countMs ?? 700 },
+  ],
+});
+const confettiDials = (o = {}) => ({
+  title: "Confetti", fields: [
+    { k: "confetti", label: "Confetti", type: "toggle", d: o.confetti ?? false },
+    { k: "cOrigin", label: "Where it comes from", type: "select", options: [["center", "Burst from the middle"], ["cannons", "Two cannons, bottom corners"], ["rain", "Rain from the top"]], d: o.cOrigin ?? "center" },
+    { k: "cShape", label: "Pieces", type: "select", options: [["mix", "Mixed"], ["rect", "Paper strips"], ["circle", "Dots"], ["bolt", "Lightning bolts"]], d: o.cShape ?? "mix" },
+    { k: "cPalette", label: "Colours", type: "select", options: [["brand", "MedPrep colours"], ["gold", "Gold and yellow"], ["redgold", "Red and gold"], ["soft", "Soft tints"]], d: o.cPalette ?? "brand" },
+    { k: "cCount", label: "Amount", type: "range", min: 10, max: 400, step: 10, d: o.cCount ?? 120 },
+    { k: "cSize", label: "Piece size", type: "range", min: 4, max: 24, step: 1, unit: "px", d: o.cSize ?? 10 },
+    { k: "cPower", label: "Launch power", type: "range", min: 2, max: 30, step: 1, d: o.cPower ?? 13 },
+    { k: "cSpread", label: "Spread", type: "range", min: 10, max: 360, step: 5, unit: "°", d: o.cSpread ?? 90 },
+    { k: "cGravity", label: "Gravity", type: "range", min: 0.02, max: 0.8, step: 0.02, d: o.cGravity ?? 0.28 },
+    { k: "cDrag", label: "Air drag (lower = floats)", type: "range", min: 0.9, max: 1, step: 0.002, d: o.cDrag ?? 0.985 },
+    { k: "cDuration", label: "How long pieces last", type: "range", min: 800, max: 6000, step: 100, unit: "ms", d: o.cDuration ?? 2800 },
+    { k: "cDelay", label: "Delay after the reveal", type: "range", min: 0, max: 1200, step: 50, unit: "ms", d: o.cDelay ?? 0 },
+  ],
+});
+/* Recorded sounds from Pixabay (free, no credit needed). Loudness evened out, max 6 s. */
+const PIXABAY = [
+  ["k:px_1", "Bell notification", "Pixabay · bells and chimes"],
+  ["k:px_31", "Glockenspiel treasure", "Pixabay · bells and chimes"],
+  ["k:px_5", "Notification 012", "Pixabay · bells and chimes"],
+  ["k:px_8", "Bell ring", "Pixabay · bells and chimes"],
+  ["k:px_2", "Bell one", "Pixabay · bells and chimes"],
+  ["k:px_30", "Success finish", "Pixabay · bells and chimes"],
+  ["k:px_36", "Success bright", "Pixabay · bells and chimes"],
+  ["k:px_38", "Glockenspiel run", "Pixabay · bells and chimes"],
+  ["k:px_12", "Kalimba note", "Pixabay · bells and chimes"],
+  ["k:px_14", "Kalimba phrase", "Pixabay · bells and chimes"],
+  ["k:px_26", "Harp flourish", "Pixabay · harp"],
+  ["k:px_23", "Harp motif", "Pixabay · harp"],
+  ["k:px_29", "Harp success", "Pixabay · harp"],
+  ["k:px_57", "Level up", "Pixabay · success jingles"],
+  ["k:px_39", "Level complete", "Pixabay · success jingles"],
+  ["k:px_40", "Level passed", "Pixabay · success jingles"],
+  ["k:px_44", "Level up 3", "Pixabay · success jingles"],
+  ["k:px_51", "Achievement unlock", "Pixabay · success jingles"],
+  ["k:px_42", "Level win", "Pixabay · success jingles"],
+  ["k:px_78", "Level up chime", "Pixabay · success jingles"],
+  ["k:px_77", "Reward chime", "Pixabay · rewards and unlocks"],
+  ["k:px_79", "Game bonus", "Pixabay · rewards and unlocks"],
+  ["k:px_80", "Bonus earned", "Pixabay · rewards and unlocks"],
+  ["k:px_70", "Trumpet fanfare", "Pixabay · fanfares (big moments)"],
+  ["k:px_72", "Tadaa", "Pixabay · fanfares (big moments)"],
+  ["k:px_60", "Brass fanfare", "Pixabay · fanfares (big moments)"],
+  ["k:px_45", "Victory fanfare", "Pixabay · fanfares (big moments)"],
+  ["k:px_71", "Brass, timpani and chimes", "Pixabay · fanfares (big moments)"],
+  ["k:px_75", "Level up fanfare", "Pixabay · fanfares (big moments)"],
+  ["k:px_76", "Crowd cheer", "Pixabay · fanfares (big moments)"],
+  ["k:px_94", "Party popper", "Pixabay · party"],
+  ["k:px_95", "Popper, light", "Pixabay · party"],
+  ["k:px_98", "Party horn", "Pixabay · party"],
+  ["k:px_103", "Piano, soft", "Pixabay · soft piano (gentle moments)"],
+  ["k:px_105", "Piano note", "Pixabay · soft piano (gentle moments)"],
+];
+const soundOptions = [
+  ["none", "No sound"],
+  ...PIXABAY,
+  ...Object.entries(KENNEY).flatMap(([group, names]) => names.map((n) => [`k:${n}`, n.replace(/^jingles_/, "").replace(/_/g, " "), "Old · " + group])),
+  ...[["tick", "Tick"], ["pop", "Pop"], ["chime", "Chime"], ["coin", "Coin"], ["rise", "Rising notes"], ["sparkle", "Sparkle"], ["fanfare", "Fanfare"]].map(([v, t]) => [v, t, "Old · built-in beeps"]),
+];
+const depthDials = (o = {}) => ({
+  title: "Depth and glow", open: true, fields: [
+    { k: "iconStyle", label: "Icon style", type: "select", options: styleOptions, d: o.iconStyle ?? "anim" },
+    { k: "icon", label: "Main icon", type: "select", options: iconOptions, d: o.icon ?? "bolt" },
+    { k: "glow", label: "Glow strength", type: "range", min: 0, max: 1.5, step: 0.05, d: o.glow ?? 0.7 },
+    { k: "glowColor", label: "Glow colour", type: "select", options: [["245 197 24", "Yellow"], ["200 16 46", "MedPrep red"], ["22 121 74", "Green"], ["255 140 40", "Warm orange"], ["120 160 255", "Cool blue"]], d: o.glowColor ?? "245 197 24" },
+    { k: "depth", label: "Shadow depth", type: "range", min: 0, max: 1.5, step: 0.05, d: o.depth ?? 0.7 },
+    { k: "gloss", label: "Glossy buttons and badges", type: "toggle", d: o.gloss ?? true },
+    { k: "rays", label: "Light rays behind the icon", type: "toggle", d: o.rays ?? false },
+    { k: "raysSpin", label: "Ray spin (seconds per turn)", type: "range", min: 4, max: 60, step: 1, unit: "s", d: o.raysSpin ?? 24 },
+    { k: "loopIcon", label: "Keep animating the icon", type: "toggle", d: o.loopIcon ?? false },
+  ],
+});
+const soundDials = (o = {}) => ({
+  title: "Sound and vibration", fields: [
+    { k: "sound", label: "Sound", type: "select", options: soundOptions, d: o.sound ?? "chime", listen: true },
+    { k: "volume", label: "Volume", type: "range", min: 0, max: 1, step: 0.05, d: o.volume ?? 0.5 },
+    { k: "pitch", label: "Pitch", type: "range", min: 0.5, max: 2, step: 0.05, unit: "×", d: o.pitch ?? 1 },
+    { k: "haptic", label: "Vibration (phones)", type: "select", options: [["none", "None"], ["light", "Light tap"], ["success", "Success double-tap"], ["strong", "Strong"]], d: o.haptic ?? "light" },
+  ],
+});
+
+/* ───────────── Moments ───────────── */
+const moments = [];
+
+/* Helpers the moments use */
+function el(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function appBase(screen, { streak = 3, tab = 0, bolt = null } = {}) {
+  const tabs = [["Learn", P.capFill], ["Cases", P.chat], ["Mock exam", P.exam], ["Slides", P.file]];
+  screen.innerHTML = `
+    <div class="app">
+      <div class="m-head"><h3>Hello, Student</h3>
+        <div class="m-chips"><span class="m-chip">500L</span>
+          <span class="m-chip" data-streak>${bolt || icon(P.boltFill, 20, 'style="color:var(--yellow)" data-bolt')}<span class="roll"><span class="roll-in" data-roll><span>${streak}</span></span></span></span></div></div>
+      <div class="m-banner"><div class="eyebrow" style="opacity:.8">Internal Medicine</div><h4>Topic 1: History Taking and Physical Examination</h4></div>
+      <div class="m-path"><div class="m-node">${icon(P.book, 26)}</div><div class="m-node locked" style="margin-left:70px">${icon(P.book, 26)}</div><div class="m-node locked" style="margin-left:-50px">${icon(P.book, 26)}</div></div>
+    </div>
+    <div class="m-tabs">${tabs.map(([n, d], i) => `<div class="${i === tab ? "on" : ""}">${icon(d, 20)}<span>${n}</span></div>`).join("")}</div>`;
+}
+
+/* 1. Daily streak rise */
+moments.push({
+  id: "streak-daily", name: "Streak goes up", size: "Small",
+  summary: "The first time she studies on a new day. Inline, never interrupts.",
+  steps: s => [
+    "She finishes her first study of the day; the Learn screen is showing.",
+    `After the build-up (${s.anticipation} ms), the bolt in the streak button swells to ${s.swell}× and springs back.`,
+    `The number rolls up from ${s.day} to ${s.day + 1}.`,
+    `A message bar slides down from the top: “${fmt(s.title, s)}”.`,
+    `It stays ${s.hold} ms, then slides back up. She can swipe it up sooner.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 200, swell: 1.35 }),
+    depthDials({ iconStyle: "clay", icon: "streak-daily", glow: 0.35, depth: 0.5 }),
+    { title: "This moment", open: true, fields: [
+      { k: "day", label: "Streak before today", type: "range", min: 1, max: 60, step: 1, d: 3 },
+      { k: "toast", label: "Show the message bar", type: "toggle", d: true },
+      { k: "hold", label: "Message bar stays for", type: "range", min: 1000, max: 6000, step: 250, unit: "ms", d: 2600 },
+      { k: "title", label: "Message title", type: "text", d: "Day {next} — keep it going" },
+      { k: "body", label: "Message line", type: "text", d: "Study tomorrow to make it {after}." },
+    ] },
+    confettiDials({ confetti: false, cShape: "bolt", cPalette: "gold", cCount: 30, cPower: 8, cSpread: 120, cSize: 12 }),
+    soundDials({ sound: "k:px_1", volume: 0.5, haptic: "light" }),
+  ],
+  render(screen, s) {
+    appBase(screen, { streak: s.day, bolt: heroIcon(s.icon, s.iconStyle, 22, "data-bolt") });
+    screen.appendChild(el(`<div class="m-toast" data-toast><span class="bolt-disc" style="width:44px;height:44px">${heroIcon(s.icon, s.iconStyle, 28, "data-toasticon")}</span><div><b>${esc(fmt(s.title, s))}</b><small>${esc(fmt(s.body, s))}</small></div></div>`));
+  },
+  async play(screen, s, run) {
+    await run.wait(s.anticipation);
+    const bolt = screen.querySelector("[data-bolt]"), roll = screen.querySelector("[data-roll]");
+    run.fx(s);
+    run.swell(bolt, s);
+    run.hero(bolt, s);
+    await run.wait(90);
+    run.roll(roll, s.day, s.day + 1, s);
+    if (s.confetti) { const r = rel(screen, screen.querySelector("[data-streak]")); run.confetti(s, r); }
+    if (!s.toast) return;
+    await run.wait(s.stagger);
+    const toast = screen.querySelector("[data-toast]");
+    run.hero(screen.querySelector("[data-toasticon]"), s);
+    await run.anim(toast, [{ transform: "translateY(-160%)" }, { transform: "translateY(0)" }], s);
+    await run.wait(s.hold);
+    await run.leave(toast, [{ transform: "translateY(0)" }, { transform: "translateY(-160%)" }], s);
+  },
+});
+
+/* 2. Streak started */
+moments.push({
+  id: "streak-started", name: "Streak started", size: "Medium",
+  summary: "Day 1: the first study ever, or the first after a streak ended.",
+  steps: s => [
+    "She finishes her first study session.",
+    `The screen dims and a sheet rises from the bottom.`,
+    `After the build-up (${s.anticipation} ms), the big bolt swells in to ${s.swell}× and settles.`,
+    `“${s.title}” lands, then “${s.body}” (${s.stagger} ms apart).`,
+    s.week ? "This week's row appears with today's day lit up." : "No week row.",
+    `${s.confetti ? "Confetti" : "No confetti"}; sound: ${soundName(s.sound)}. One button: “${s.button}”.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 300, swell: 1.3, stagger: 180 }),
+    depthDials({ iconStyle: "clay", icon: "streak-daily", glow: 0.5, depth: 0.6, rays: true }),
+    { title: "This moment", open: true, fields: [
+      { k: "boltSize", label: "Icon size", type: "range", min: 40, max: 160, step: 4, unit: "px", d: 96 },
+      { k: "week", label: "Show the week row", type: "toggle", d: true },
+      { k: "title", label: "Title", type: "text", d: "Streak started" },
+      { k: "body", label: "Line under it", type: "text", d: "Study tomorrow to make it 2." },
+      { k: "button", label: "Button", type: "text", d: "Keep going" },
+    ] },
+    confettiDials({ confetti: true, cShape: "bolt", cPalette: "gold", cCount: 50, cPower: 11, cSpread: 70, cSize: 14 }),
+    soundDials({ sound: "k:px_26", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    appBase(screen, { streak: 0 });
+    const days = ["M", "T", "W", "T", "F", "S", "S"];
+    const small = s.iconStyle === "line" ? "line" : s.iconStyle === "clay" ? "clay" : "3d";
+    screen.appendChild(el(`<div class="m-dim" data-dim></div>`));
+    screen.appendChild(el(`<div class="m-sheet" data-sheet>
+      <div class="m-grab"></div>
+      <div style="position:relative;display:grid;place-items:center">
+        <div class="rays" data-rays style="top:50%;margin-top:-260px"></div>
+        <span class="bolt-disc ${s.iconStyle === "line" ? "" : "plain"}" data-bigbolt style="position:relative;width:${s.boltSize + 36}px;height:${s.boltSize + 36}px;transform:scale(0);opacity:0">${heroIcon(s.icon, s.iconStyle, s.boltSize)}</span>
+      </div>
+      <h3 data-t style="margin:6px 0 0;font-size:24px;font-weight:800;opacity:0">${esc(s.title)}</h3>
+      <p data-b style="margin:0;color:var(--ink-muted);font-size:16px;opacity:0">${esc(s.body)}</p>
+      <div class="week ${s.week ? "" : "hidden-part"}" data-week style="margin:6px 0 4px;opacity:0">${days.map((d, i) => `<div class="d"><span class="c" ${i === 2 ? "data-today" : ""}>${heroIcon("bolt", small, 18)}</span>${d}</div>`).join("")}</div>
+      <button class="m-btn" data-btn style="margin-top:8px;opacity:0">${esc(s.button)}</button>
+    </div>`));
+  },
+  async play(screen, s, run) {
+    const dim = screen.querySelector("[data-dim]"), sheet = screen.querySelector("[data-sheet]");
+    run.fade(dim, 0, 1, 240);
+    await run.anim(sheet, [{ transform: "translateY(105%)" }, { transform: "translateY(0)" }], s);
+    await run.wait(s.anticipation);
+    const big = screen.querySelector("[data-bigbolt]");
+    run.fx(s);
+    run.anim(big, [{ transform: "scale(0.3)", opacity: 0 }, { transform: `scale(${s.swell})`, opacity: 1, offset: 0.35 }, { transform: "scale(1)", opacity: 1 }], s, 1.6);
+    run.hero(big, s);
+    run.rays(screen.querySelector("[data-rays]"), s);
+    if (s.confetti) run.confetti(s, rel(screen, big));
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-b]"), s);
+    if (s.week) {
+      await run.wait(s.stagger);
+      run.rise(screen.querySelector("[data-week]"), s);
+      await run.wait(s.stagger);
+      const today = screen.querySelector("[data-today]");
+      today.style.background = "var(--yellow-soft)";
+      run.anim(today.firstElementChild, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: `scale(${s.swell})`, offset: .4 }, { opacity: 1, transform: "scale(1)" }], s, 1.4);
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+  },
+});
+
+/* 3. Streak milestone */
+moments.push({
+  id: "streak-milestone", name: "Streak milestone", size: "Big",
+  summary: "3, 7, 14, 30, 50 and 100 days. Rare, so it gets the whole screen.",
+  steps: s => [
+    "The screen fades to a full-screen moment with a soft yellow glow.",
+    `Build-up: the bolt charges, pulsing ${s.pulses} time${s.pulses === 1 ? "" : "s"} over ${s.anticipation} ms.`,
+    `The number counts up to ${s.milestone} over ${s.countMs} ms, then the bolt swells to ${s.swell}×.`,
+    `“${fmt(s.title, s)}” and “${fmt(s.body, s)}” rise in.`,
+    s.dots ? "A row of bolts fills one by one, one per day (up to 7)." : "No bolt row.",
+    `${s.confetti ? "Confetti" : "No confetti"}, sound “${soundName(s.sound)}”, then ${s.share ? "Share and Continue" : "Continue"}.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 900, swell: 1.4, stagger: 200, countMs: 900 }),
+    depthDials({ iconStyle: "clay", icon: "streak-milestone", glow: 0.7, depth: 0.7, rays: true, raysSpin: 18 }),
+    { title: "This moment", open: true, fields: [
+      { k: "milestone", label: "Milestone", type: "select", options: [["3", "3 days"], ["7", "7 days"], ["14", "14 days"], ["30", "30 days"], ["50", "50 days"], ["100", "100 days"]], d: "7", num: true },
+      { k: "pulses", label: "Charge-up pulses", type: "range", min: 0, max: 4, step: 1, d: 2 },
+      { k: "glow", label: "Yellow glow", type: "toggle", d: true },
+      { k: "dots", label: "Row of bolts", type: "toggle", d: true },
+      { k: "share", label: "Share button", type: "toggle", d: true },
+      { k: "title", label: "Title", type: "text", d: "{n}-day streak!" },
+      { k: "body", label: "Line under it", type: "text", d: "You've studied {n} days in a row." },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "cannons", cShape: "mix", cPalette: "redgold", cCount: 180, cPower: 20, cSpread: 40, cSize: 11 }),
+    soundDials({ sound: "k:px_71", volume: 0.55, haptic: "strong" }),
+  ],
+  render(screen, s) {
+    appBase(screen, { streak: s.milestone - 1 });
+    const dots = Math.min(7, s.milestone);
+    const small = s.iconStyle === "line" ? "line" : s.iconStyle === "clay" ? "clay" : "3d";
+    screen.appendChild(el(`<div class="m-full" data-full>
+      <div class="glow" data-glow></div>
+      <div style="position:relative;display:grid;place-items:center">
+        <div class="rays" data-rays style="top:50%;margin-top:-260px"></div>
+        <span class="bolt-disc ${s.iconStyle === "line" ? "" : "plain"}" data-bigbolt style="position:relative;width:130px;height:130px">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "line" ? 76 : 124)}</span>
+      </div>
+      <div style="position:relative;display:flex;align-items:baseline;gap:8px"><span class="big-num" data-num>0</span></div>
+      <h3 data-t style="position:relative;margin:0;font-size:26px;font-weight:800;opacity:0">${esc(fmt(s.title, s))}</h3>
+      <p data-b style="position:relative;margin:0;color:var(--ink-muted);font-size:16px;opacity:0">${esc(fmt(s.body, s))}</p>
+      <div class="week ${s.dots ? "" : "hidden-part"}" data-week style="position:relative;margin:8px 0">${Array.from({ length: dots }, () => `<div class="d"><span class="c">${heroIcon("bolt", small, 18)}</span></div>`).join("")}</div>
+      <div class="share-row" data-btns style="position:relative;margin-top:10px;opacity:0">
+        ${s.share ? `<button class="m-btn secondary">${icon(P.share, 18)} Share</button>` : ""}
+        <button class="m-btn">Continue</button></div>
+    </div>`));
+  },
+  async play(screen, s, run) {
+    const full = screen.querySelector("[data-full]"), glow = screen.querySelector("[data-glow]"), bolt = screen.querySelector("[data-bigbolt]");
+    await run.fade(full, 0, 1, 260);
+    if (s.glow) run.fade(glow, 0, 1, 600);
+    const pulse = s.pulses ? s.anticipation / s.pulses : 0;
+    for (let i = 0; i < s.pulses; i++) {
+      run.anim(bolt, [{ transform: "scale(1)" }, { transform: "scale(.88)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], s, 0, pulse);
+      await run.wait(pulse);
+    }
+    if (!s.pulses) await run.wait(s.anticipation);
+    await run.count(screen.querySelector("[data-num]"), 0, s.milestone, s.countMs);
+    run.fx(s);
+    run.swell(bolt, s);
+    run.hero(bolt, s);
+    run.rays(screen.querySelector("[data-rays]"), s);
+    if (s.confetti) run.confetti(s, rel(screen, bolt));
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-b]"), s);
+    if (s.dots) {
+      await run.wait(s.stagger);
+      for (const c of screen.querySelectorAll("[data-week] .c")) {
+        c.style.background = "var(--yellow-soft)";
+        run.anim(c.firstElementChild, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: `scale(${s.swell})`, offset: .4 }, { opacity: 1, transform: "scale(1)" }], s, 1.4);
+        await run.wait(Math.max(40, s.stagger / 2));
+      }
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btns]"), s);
+  },
+});
+
+/* 4. Lesson complete */
+moments.push({
+  id: "lesson-complete", name: "Lesson complete", size: "Medium",
+  summary: "End of a lesson node. Replaces today's plain green box.",
+  steps: s => [
+    "The last lesson card is answered; the card space clears.",
+    `After ${s.anticipation} ms, the tick circle swells in to ${s.swell}× and settles.`,
+    `“${s.title}” rises in.`,
+    s.stats ? `Two stats count up over ${s.countMs} ms: cards done and how many right.` : "No stats.",
+    s.next ? "The next path button slides in as a preview." : "No next-lesson preview.",
+    `Main button “${s.button}”, with “Back to the path” under it.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 250, swell: 1.25, stagger: 150, countMs: 700 }),
+    depthDials({ iconStyle: "clay", icon: "lesson-complete", glow: 0.3, depth: 0.6, rays: false }),
+    { title: "This moment", open: true, fields: [
+      { k: "tone", label: "Colour (line tick and progress bar)", type: "select", options: [["green", "Green (correct)"], ["red", "MedPrep red"]], d: "green" },
+      { k: "stats", label: "Show stats", type: "toggle", d: true },
+      { k: "cards", label: "Cards in the lesson", type: "range", min: 3, max: 20, step: 1, d: 8 },
+      { k: "right", label: "Answered right", type: "range", min: 0, max: 20, step: 1, d: 7 },
+      { k: "next", label: "Show next-lesson preview", type: "toggle", d: true },
+      { k: "title", label: "Title", type: "text", d: "Lesson complete" },
+      { k: "button", label: "Main button", type: "text", d: "Start next lesson" },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "center", cShape: "rect", cPalette: "brand", cCount: 70, cPower: 12, cSpread: 80, cSize: 9 }),
+    soundDials({ sound: "k:px_39", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    const col = s.tone === "red" ? "var(--primary)" : "var(--green)";
+    const tick = s.iconStyle === "line"
+      ? `<span data-tick class="tick-disc" style="background-color:${col};transform:scale(0)">${icon(P.check, 36)}</span>`
+      : `<span data-tick style="position:relative;display:grid;place-items:center;transform:scale(0)">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "clay" ? 112 : 96)}</span>`;
+    screen.innerHTML = `<div class="app" style="padding-top:50px">
+      <div style="display:flex;align-items:center;gap:12px"><span style="font-size:22px;color:var(--ink-subtle)">✕</span><div style="flex:1;height:12px;border-radius:6px;background:var(--raised);overflow:hidden"><div style="width:100%;height:100%;background:${col}"></div></div></div>
+      <div class="m-card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin-top:8px">
+        <div style="position:relative;display:grid;place-items:center"><div class="rays" data-rays style="top:50%;margin-top:-260px"></div>${tick}</div>
+        <h3 data-t style="margin:4px 0 0;font-size:22px;font-weight:800;opacity:0">${esc(s.title)}</h3>
+        <div class="stat-row ${s.stats ? "" : "hidden-part"}" data-stats style="opacity:0">
+          <div class="stat"><b data-c1>0</b><span>Cards</span></div>
+          <div class="stat"><b data-c2>0</b><span>Right</span></div></div>
+        <div class="next-row ${s.next ? "" : "hidden-part"}" data-next style="opacity:0">
+          <span class="ico" style="background:var(--primary);color:#fff">${icon(P.book, 20)}</span>
+          <div><small>Up next</small><b>Systemic enquiry</b></div></div>
+        <button class="m-btn" data-btn style="opacity:0">${esc(s.button)} ${icon(P.arrow, 18)}</button>
+        <button class="m-btn quiet" data-btn2 style="opacity:0">Back to the path</button>
+      </div></div>`;
+  },
+  async play(screen, s, run) {
+    await run.wait(s.anticipation);
+    const tick = screen.querySelector("[data-tick]");
+    run.fx(s);
+    run.anim(tick, [{ transform: "scale(0.3)" }, { transform: `scale(${s.swell})`, offset: .35 }, { transform: "scale(1)" }], s, 1.6);
+    run.hero(tick, s);
+    run.rays(screen.querySelector("[data-rays]"), s);
+    if (s.confetti) run.confetti(s, rel(screen, tick));
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    if (s.stats) {
+      await run.wait(s.stagger);
+      run.rise(screen.querySelector("[data-stats]"), s);
+      run.count(screen.querySelector("[data-c1]"), 0, s.cards, s.countMs);
+      run.count(screen.querySelector("[data-c2]"), 0, Math.min(s.right, s.cards), s.countMs);
+      await run.wait(s.countMs * 0.6);
+    }
+    if (s.next) { await run.wait(s.stagger); run.rise(screen.querySelector("[data-next]"), s); }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+    await run.wait(s.stagger / 2);
+    run.rise(screen.querySelector("[data-btn2]"), s);
+  },
+});
+
+/* 5. Topic passed */
+moments.push({
+  id: "topic-passed", name: "Topic passed", size: "Medium",
+  summary: "Quiz result at or above the pass mark. The next topic unlocks.",
+  steps: s => [
+    "The quiz result card appears with an empty score ring.",
+    `After ${s.anticipation} ms the ring fills and the score counts up to ${s.score}% over ${s.countMs} ms. The pass mark (${s.passMark}%) is marked on the ring.`,
+    `When it lands, the “${s.stamp}” badge pops in (${s.swell}× swell).`,
+    s.unlock ? "Below, the next topic's padlock springs open and its row lights up." : "No unlock row.",
+    `${s.confetti ? "Confetti" : "No confetti"}, sound “${soundName(s.sound)}”. Main button “${s.button}”.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 300, swell: 1.3, stagger: 220, countMs: 1200 }),
+    depthDials({ iconStyle: "clay", icon: "topic-passed", glow: 0.3, glowColor: "22 121 74", depth: 0.6 }),
+    { title: "This moment", open: true, fields: [
+      { k: "showHero", label: "Main icon pops beside the badge", type: "toggle", d: true },
+      { k: "unlockSound", label: "Unlock sound", type: "select", options: soundOptions, d: "k:px_77", listen: true },
+      { k: "score", label: "Score", type: "range", min: 70, max: 100, step: 1, d: 85 },
+      { k: "passMark", label: "Pass mark shown on the ring", type: "range", min: 50, max: 90, step: 5, d: 70 },
+      { k: "ringWidth", label: "Ring thickness", type: "range", min: 6, max: 20, step: 1, unit: "px", d: 12 },
+      { k: "unlock", label: "Show the unlock row", type: "toggle", d: true },
+      { k: "stamp", label: "Badge text", type: "text", d: "Passed" },
+      { k: "button", label: "Main button", type: "text", d: "Start Topic 2" },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "cannons", cShape: "mix", cPalette: "brand", cCount: 140, cPower: 18, cSpread: 35 }),
+    soundDials({ sound: "k:px_57", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    const r = 60, C = 2 * Math.PI * r;
+    const lockIco = (open) => s.iconStyle === "line" ? icon(open ? P.lockOpen : P.lock, 20) : `<img src="icons/${open ? "unlocked" : "locked"}.png" alt="" style="width:30px;height:30px">`;
+    screen.innerHTML = `<div class="app" style="padding-top:50px">
+      <div class="eyebrow" style="color:var(--ink-subtle)">History Taking and Physical Examination</div>
+      <div class="m-card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px">
+        <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--raised)" stroke-width="${s.ringWidth}"/>
+          <circle data-arc cx="75" cy="75" r="${r}" fill="none" stroke="var(--green)" stroke-width="${s.ringWidth}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/>
+          <line x1="75" y1="${75 - r - s.ringWidth / 2 - 3}" x2="75" y2="${75 - r + s.ringWidth / 2 + 3}" stroke="var(--ink)" stroke-width="2" transform="rotate(${s.passMark * 3.6} 75 75)"/></svg>
+          <div class="num"><span><span data-num>0</span><small style="font-size:20px">%</small></span></div></div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px">
+          ${s.showHero ? `<span data-trophy style="opacity:0;display:inline-grid">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "clay" ? 64 : 52)}</span>` : ""}
+          <span class="stamp" data-stamp>${icon(P.check, 16)} ${esc(s.stamp)}</span></div>
+        <p style="margin:0;color:var(--ink-muted)">Pass mark ${s.passMark}%</p>
+        <div class="next-row ${s.unlock ? "" : "hidden-part"}" data-next>
+          <span class="ico" data-lockico style="${s.iconStyle === "line" ? "" : "background:none"}">${lockIco(false)}</span>
+          <div><small data-nextsmall>Locked</small><b>Topic 2: Systemic Enquiry</b></div></div>
+        <button class="m-btn" data-btn style="opacity:0">${esc(s.button)}</button>
+      </div></div>`;
+  },
+  async play(screen, s, run) {
+    await run.wait(s.anticipation);
+    const arc = screen.querySelector("[data-arc]"), C = 2 * Math.PI * 60;
+    await run.count(screen.querySelector("[data-num]"), 0, s.score, s.countMs, (v) => arc.setAttribute("stroke-dashoffset", C * (1 - v / 100)));
+    run.fx(s);
+    const stamp = screen.querySelector("[data-stamp]");
+    run.anim(stamp, [{ opacity: 0, transform: "scale(.4) rotate(-8deg)" }, { opacity: 1, transform: `scale(${s.swell}) rotate(-3deg)`, offset: .35 }, { opacity: 1, transform: "scale(1) rotate(0)" }], s, 1.6);
+    const trophy = screen.querySelector("[data-trophy]");
+    if (trophy) {
+      run.anim(trophy, [{ opacity: 0, transform: "scale(.3) rotate(-14deg)" }, { opacity: 1, transform: `scale(${s.swell}) rotate(4deg)`, offset: .35 }, { opacity: 1, transform: "scale(1) rotate(0)" }], s, 1.6);
+      run.hero(trophy, s);
+    }
+    if (s.confetti) run.confetti(s, rel(screen, stamp));
+    if (s.unlock) {
+      await run.wait(s.stagger + 150);
+      const ico = screen.querySelector("[data-lockico]"), row = screen.querySelector("[data-next]");
+      await run.anim(ico, [{ transform: "scale(1) rotate(0)" }, { transform: "scale(.8) rotate(-12deg)" }], s, 0, 140);
+      ico.innerHTML = s.iconStyle === "line" ? icon(P.lockOpen, 20) : `<img src="icons/unlocked.png" alt="" style="width:30px;height:30px">`;
+      if (s.iconStyle === "line") { ico.style.background = "var(--primary)"; ico.style.color = "#fff"; }
+      row.style.background = "var(--primary-soft)";
+      screen.querySelector("[data-nextsmall]").textContent = "Unlocked";
+      run.anim(ico, [{ transform: "scale(.8) rotate(-12deg)" }, { transform: `scale(${s.swell}) rotate(6deg)`, offset: .4 }, { transform: "scale(1) rotate(0)" }], s, 1.4);
+      if (soundOn) playSound(s.unlockSound, s.volume, s.pitch);
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+  },
+});
+
+/* 6. Unit or course finished */
+moments.push({
+  id: "course-finished", name: "Unit or course finished", size: "Big",
+  summary: "Every topic in a unit (or the whole course) passed. Rare, so it gets the whole screen.",
+  steps: s => [
+    "The screen fades to a full-screen moment with a soft gold glow.",
+    `After the build-up (${s.anticipation} ms), the trophy hops in (${s.swell}× swell)${s.rays ? " with light rays behind it" : ""}.`,
+    `“${sub(s.title, s)}” and “${sub(s.body, s)}” rise in.`,
+    s.stats ? `Three numbers count up over ${s.countMs} ms: topics, lessons and days it took.` : "No numbers.",
+    `${s.confetti ? "Confetti" : "No confetti"}, sound “${soundName(s.sound)}”, then ${s.share ? "Share and Continue" : "Continue"}.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 600, swell: 1.35, stagger: 200, countMs: 1000 }),
+    depthDials({ iconStyle: "clay", icon: "course-finished", glow: 0.7, depth: 0.7, rays: true, raysSpin: 20 }),
+    { title: "This moment", open: true, fields: [
+      { k: "name", label: "Unit or course name", type: "text", d: "Internal Medicine" },
+      { k: "topics", label: "Topics passed", type: "range", min: 2, max: 40, step: 1, d: 12 },
+      { k: "lessons", label: "Lessons done", type: "range", min: 5, max: 300, step: 5, d: 96 },
+      { k: "days", label: "Days it took", type: "range", min: 1, max: 365, step: 1, d: 41 },
+      { k: "stats", label: "Show the numbers", type: "toggle", d: true },
+      { k: "share", label: "Share button", type: "toggle", d: true },
+      { k: "title", label: "Title", type: "text", d: "{name} complete!" },
+      { k: "body", label: "Line under it", type: "text", d: "You passed every topic in {name}." },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "cannons", cShape: "mix", cPalette: "redgold", cCount: 220, cPower: 22, cSpread: 40, cSize: 11, cDuration: 3600 }),
+    soundDials({ sound: "k:px_70", volume: 0.55, haptic: "strong" }),
+  ],
+  render(screen, s) {
+    appBase(screen);
+    screen.appendChild(el(`<div class="m-full" data-full>
+      <div class="glow" data-glow></div>
+      <div style="position:relative;display:grid;place-items:center">
+        <div class="rays" data-rays style="top:50%;margin-top:-260px"></div>
+        <span data-hero style="position:relative;display:inline-grid;opacity:0">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "line" ? 84 : 140)}</span>
+      </div>
+      <h3 data-t style="position:relative;margin:4px 0 0;font-size:26px;font-weight:800;opacity:0;text-wrap:balance">${esc(sub(s.title, s))}</h3>
+      <p data-b style="position:relative;margin:0;color:var(--ink-muted);font-size:16px;opacity:0">${esc(sub(s.body, s))}</p>
+      <div class="stat-row ${s.stats ? "" : "hidden-part"}" data-stats style="grid-template-columns:repeat(3,1fr);margin-top:6px;opacity:0">
+        <div class="stat"><b data-c1>0</b><span>Topics</span></div>
+        <div class="stat"><b data-c2>0</b><span>Lessons</span></div>
+        <div class="stat"><b data-c3>0</b><span>Days</span></div></div>
+      <div class="share-row" data-btns style="position:relative;margin-top:10px;opacity:0">
+        ${s.share ? `<button class="m-btn secondary">${icon(P.share, 18)} Share</button>` : ""}
+        <button class="m-btn">Continue</button></div>
+    </div>`));
+  },
+  async play(screen, s, run) {
+    const full = screen.querySelector("[data-full]"), hero = screen.querySelector("[data-hero]");
+    await run.fade(full, 0, 1, 260);
+    run.fade(screen.querySelector("[data-glow]"), 0, 1, 600);
+    await run.wait(s.anticipation);
+    run.fx(s);
+    run.anim(hero, [{ opacity: 0, transform: "scale(.3) translateY(30px)" }, { opacity: 1, transform: `scale(${s.swell})`, offset: .35 }, { opacity: 1, transform: "scale(1)" }], s, 1.6);
+    run.hero(hero, s);
+    run.rays(screen.querySelector("[data-rays]"), s);
+    if (s.confetti) run.confetti(s, rel(screen, hero));
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-b]"), s);
+    if (s.stats) {
+      await run.wait(s.stagger);
+      run.rise(screen.querySelector("[data-stats]"), s);
+      run.count(screen.querySelector("[data-c1]"), 0, s.topics, s.countMs);
+      run.count(screen.querySelector("[data-c2]"), 0, s.lessons, s.countMs);
+      run.count(screen.querySelector("[data-c3]"), 0, s.days, s.countMs);
+      await run.wait(s.countMs * 0.6);
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btns]"), s);
+  },
+});
+
+/* 7. Jump paper passed */
+moments.push({
+  id: "jump-passed", name: "Jump paper passed", size: "Medium",
+  summary: "She passed a jump paper, so the topics it covers are skipped and unlock at once.",
+  steps: s => [
+    "The jump paper result card appears.",
+    `After ${s.anticipation} ms the paper and rocket pop in and the score counts up to ${s.score}% over ${s.countMs} ms.`,
+    `“${s.title}” rises in.`,
+    `${s.skipped} topic rows unlock one after another, ${s.rowGap} ms apart${s.rowSound !== "none" ? `, each with a “${soundName(s.rowSound)}”` : ""}.`,
+    `${s.confetti ? "Confetti" : "No confetti"}. Main button “${sub(s.button, s)}”.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 300, swell: 1.3, stagger: 200, countMs: 900 }),
+    depthDials({ iconStyle: "clay", icon: "jump-passed", glow: 0.35, glowColor: "255 140 40", depth: 0.6 }),
+    { title: "This moment", open: true, fields: [
+      { k: "score", label: "Score", type: "range", min: 60, max: 100, step: 1, d: 82 },
+      { k: "skipped", label: "Topics skipped", type: "range", min: 1, max: 5, step: 1, d: 3 },
+      { k: "rowGap", label: "Gap between unlocks", type: "range", min: 60, max: 600, step: 20, unit: "ms", d: 220 },
+      { k: "rowSound", label: "Sound per unlocked topic", type: "select", options: soundOptions, d: "k:px_5", listen: true },
+      { k: "title", label: "Title", type: "text", d: "You jumped ahead" },
+      { k: "button", label: "Main button", type: "text", d: "Go to Topic {next}" },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "center", cShape: "rect", cPalette: "brand", cCount: 90, cPower: 14, cSpread: 70 }),
+    soundDials({ sound: "k:px_51", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    const names = ["Systemic Enquiry", "General Examination", "Cardiovascular Exam", "Respiratory Exam", "Abdominal Exam"];
+    const lockIco = s.iconStyle === "line" ? icon(P.lock, 18) : `<img src="icons/locked.png" alt="" style="width:26px;height:26px">`;
+    screen.innerHTML = `<div class="app" style="padding-top:50px">
+      <div class="eyebrow" style="color:var(--ink-subtle)">Jump paper · Topics 2 to ${s.skipped + 1}</div>
+      <div class="m-card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px">
+        <span data-hero style="display:inline-grid;opacity:0">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "clay" ? 96 : 72)}</span>
+        <div style="font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums"><span data-num>0</span><small style="font-size:20px">%</small></div>
+        <h3 data-t style="margin:0;font-size:20px;font-weight:800;opacity:0">${esc(s.title)}</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;width:100%">
+          ${Array.from({ length: s.skipped }, (_, i) => `<div class="next-row" data-row style="padding:6px 10px">
+            <span class="ico" data-lock style="width:32px;height:32px;${s.iconStyle === "line" ? "" : "background:none"}">${lockIco}</span>
+            <div><small data-st>Locked</small><b style="font-size:14px">Topic ${i + 2}: ${names[i]}</b></div></div>`).join("")}
+        </div>
+        <button class="m-btn" data-btn style="opacity:0">${esc(sub(s.button, s))}</button>
+      </div></div>`;
+  },
+  async play(screen, s, run) {
+    await run.wait(s.anticipation);
+    const hero = screen.querySelector("[data-hero]");
+    run.anim(hero, [{ opacity: 0, transform: "scale(.3) rotate(-10deg)" }, { opacity: 1, transform: `scale(${s.swell}) rotate(3deg)`, offset: .35 }, { opacity: 1, transform: "scale(1) rotate(0)" }], s, 1.6);
+    run.hero(hero, s);
+    await run.count(screen.querySelector("[data-num]"), 0, s.score, s.countMs);
+    run.fx(s);
+    if (s.confetti) run.confetti(s, rel(screen, hero));
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    for (const row of screen.querySelectorAll("[data-row]")) {
+      const ico = row.querySelector("[data-lock]");
+      ico.innerHTML = s.iconStyle === "line" ? icon(P.lockOpen, 18) : `<img src="icons/unlocked.png" alt="" style="width:26px;height:26px">`;
+      if (s.iconStyle === "line") { ico.style.background = "var(--primary)"; ico.style.color = "#fff"; }
+      row.style.background = "var(--primary-soft)";
+      row.querySelector("[data-st]").textContent = "Unlocked";
+      run.anim(ico, [{ transform: "scale(.7) rotate(-12deg)" }, { transform: `scale(${s.swell}) rotate(6deg)`, offset: .4 }, { transform: "scale(1) rotate(0)" }], s, 1.4);
+      if (soundOn) playSound(s.rowSound, s.volume, s.pitch);
+      await run.wait(s.rowGap);
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+  },
+});
+
+/* 8. Mock exam passed */
+moments.push({
+  id: "mock-passed", name: "Mock exam passed", size: "Big",
+  summary: "A full mock exam at or above the pass mark. The result screen gets a stamp and a breakdown.",
+  steps: s => [
+    "The mock exam result screen appears with the clipboard.",
+    `After ${s.anticipation} ms the score counts up to ${s.score}% over ${s.countMs} ms.`,
+    `The tick stamps onto the clipboard and the “${s.stamp}” badge pops in (${s.swell}× swell).`,
+    s.bars ? "Three subject bars fill one after another." : "No subject bars.",
+    `${s.confetti ? "Confetti" : "No confetti"}, sound “${soundName(s.sound)}”. Buttons: “Review answers” and “Done”.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 400, swell: 1.3, stagger: 200, countMs: 1300 }),
+    depthDials({ iconStyle: "clay", icon: "mock-passed", glow: 0.3, glowColor: "22 121 74", depth: 0.6 }),
+    { title: "This moment", open: true, fields: [
+      { k: "score", label: "Score", type: "range", min: 50, max: 100, step: 1, d: 74 },
+      { k: "passMark", label: "Pass mark", type: "range", min: 40, max: 80, step: 5, d: 60 },
+      { k: "bars", label: "Show subject bars", type: "toggle", d: true },
+      { k: "stamp", label: "Badge text", type: "text", d: "Passed" },
+      { k: "title", label: "Title", type: "text", d: "Mock exam passed" },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "cannons", cShape: "mix", cPalette: "brand", cCount: 160, cPower: 19, cSpread: 35 }),
+    soundDials({ sound: "k:px_45", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    const subj = [["Medicine", Math.min(100, s.score + 6)], ["Surgery", Math.max(0, s.score - 9)], ["Paediatrics", s.score]];
+    screen.innerHTML = `<div class="app" style="padding-top:50px">
+      <div class="eyebrow" style="color:var(--ink-subtle)">Mock exam 3 · 100 questions</div>
+      <div class="m-card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px">
+        <span data-hero style="display:inline-grid">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "clay" ? 104 : 76)}</span>
+        <div style="font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums"><span data-num>0</span><small style="font-size:20px">%</small></div>
+        <span class="stamp" data-stamp>${icon(P.check, 16)} ${esc(s.stamp)}</span>
+        <h3 data-t style="margin:0;font-size:20px;font-weight:800;opacity:0">${esc(s.title)}</h3>
+        <p style="margin:0;color:var(--ink-muted);font-size:14px">Pass mark ${s.passMark}%</p>
+        <div data-bars class="${s.bars ? "" : "hidden-part"}" style="display:flex;flex-direction:column;gap:8px;width:100%;text-align:left">
+          ${subj.map(([n, v]) => `<div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-muted)"><span>${n}</span><span>${v}%</span></div>
+            <div style="height:8px;border-radius:4px;background:var(--raised);overflow:hidden;margin-top:3px"><div data-bar="${v}" style="height:100%;width:0;border-radius:4px;background:${v >= s.passMark ? "var(--green)" : "var(--amber)"}"></div></div></div>`).join("")}
+        </div>
+        <div class="share-row" data-btns style="opacity:0"><button class="m-btn secondary">Review</button><button class="m-btn">Done</button></div>
+      </div></div>`;
+  },
+  async play(screen, s, run) {
+    await run.wait(s.anticipation);
+    await run.count(screen.querySelector("[data-num]"), 0, s.score, s.countMs);
+    const hero = screen.querySelector("[data-hero]"), stamp = screen.querySelector("[data-stamp]");
+    run.fx(s);
+    run.hero(hero, s);
+    run.anim(stamp, [{ opacity: 0, transform: "scale(.4) rotate(-8deg)" }, { opacity: 1, transform: `scale(${s.swell}) rotate(-3deg)`, offset: .35 }, { opacity: 1, transform: "scale(1) rotate(0)" }], s, 1.6);
+    if (s.confetti) run.confetti(s, rel(screen, stamp));
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    if (s.bars) {
+      for (const b of screen.querySelectorAll("[data-bar]")) {
+        await run.wait(s.stagger);
+        run.anim(b, [{ width: "0%" }, { width: b.dataset.bar + "%" }], s);
+      }
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btns]"), s);
+  },
+});
+
+/* 9. Topic mastered */
+moments.push({
+  id: "topic-mastered", name: "Topic mastered", size: "Medium",
+  summary: "Beyond passing: every lesson done and the quiz at 100% (or whatever bar you set).",
+  steps: s => [
+    "Back on the Learn path, the topic's first node turns gold.",
+    s.nodeCrown ? "A small crown drops onto the node." : "No crown on the node.",
+    `The screen dims and a sheet rises; after ${s.anticipation} ms the big crown drops in (${s.swell}× swell).`,
+    `“${s.title}” and “${s.body}” rise in.`,
+    s.bar ? `A gold mastery bar fills to 100% over ${s.countMs} ms.` : "No mastery bar.",
+    `${s.confetti ? "Confetti" : "No confetti"}, sound “${soundName(s.sound)}”. Button “${s.button}”.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 300, swell: 1.3, stagger: 180, countMs: 900 }),
+    depthDials({ iconStyle: "clay", icon: "topic-mastered", glow: 0.6, depth: 0.6, rays: true, raysSpin: 22 }),
+    { title: "This moment", open: true, fields: [
+      { k: "nodeCrown", label: "Crown on the path node first", type: "toggle", d: true },
+      { k: "nodeHold", label: "Time on the path before the sheet", type: "range", min: 300, max: 2000, step: 50, unit: "ms", d: 900 },
+      { k: "bar", label: "Mastery bar", type: "toggle", d: true },
+      { k: "title", label: "Title", type: "text", d: "Topic mastered" },
+      { k: "body", label: "Line under it", type: "text", d: "History Taking: every question right." },
+      { k: "button", label: "Button", type: "text", d: "Continue" },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "center", cShape: "mix", cPalette: "gold", cCount: 90, cPower: 13, cSpread: 80 }),
+    soundDials({ sound: "k:px_29", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    appBase(screen);
+    const node = screen.querySelector(".m-node");
+    node.style.position = "relative";
+    node.appendChild(el(`<span data-nodecrown style="position:absolute;top:-30px;left:50%;margin-left:-22px;opacity:0;line-height:0">${heroIcon(s.icon, s.iconStyle === "clay" ? "3d" : s.iconStyle, 44)}</span>`));
+    screen.appendChild(el(`<div class="m-dim" data-dim></div>`));
+    screen.appendChild(el(`<div class="m-sheet" data-sheet>
+      <div class="m-grab"></div>
+      <div style="position:relative;display:grid;place-items:center">
+        <div class="rays" data-rays style="top:50%;margin-top:-260px"></div>
+        <span data-hero style="position:relative;display:inline-grid;opacity:0">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "line" ? 72 : 120)}</span>
+      </div>
+      <h3 data-t style="margin:4px 0 0;font-size:24px;font-weight:800;opacity:0">${esc(s.title)}</h3>
+      <p data-b style="margin:0;color:var(--ink-muted);font-size:16px;opacity:0">${esc(s.body)}</p>
+      <div data-barwrap class="${s.bar ? "" : "hidden-part"}" style="width:100%;opacity:0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-muted)"><span>Mastery</span><span><span data-pc>0</span>%</span></div>
+        <div style="height:12px;border-radius:6px;background:var(--raised);overflow:hidden;margin-top:4px"><div data-fill style="height:100%;width:0;background:linear-gradient(90deg,#f5c518,#ffd95a)"></div></div></div>
+      <button class="m-btn" data-btn style="margin-top:8px;opacity:0">${esc(s.button)}</button>
+    </div>`));
+  },
+  async play(screen, s, run) {
+    const node = screen.querySelector(".m-node");
+    await run.wait(250);
+    run.anim(node, [{ transform: "scale(1)", backgroundColor: "#c8102e", boxShadow: "0 5px 0 0 #86081e" },
+      { transform: `scale(${s.swell})`, offset: .3 }, { transform: "scale(1)", backgroundColor: "#f5c518", boxShadow: "0 5px 0 0 #c99c00" }], s, 1.4);
+    if (s.nodeCrown) {
+      await run.wait(200);
+      run.anim(screen.querySelector("[data-nodecrown]"), [{ opacity: 0, transform: "translateY(-30px) rotate(-12deg)" }, { opacity: 1, transform: "translateY(0) rotate(-8deg)" }], s);
+    }
+    await run.wait(s.nodeHold);
+    run.fade(screen.querySelector("[data-dim]"), 0, 1, 240);
+    await run.anim(screen.querySelector("[data-sheet]"), [{ transform: "translateY(105%)" }, { transform: "translateY(0)" }], s);
+    await run.wait(s.anticipation);
+    const hero = screen.querySelector("[data-hero]");
+    run.fx(s);
+    run.anim(hero, [{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: `scale(${s.swell})`, offset: .35 }, { opacity: 1, transform: "scale(1)" }], s, 1.6);
+    run.hero(hero, s);
+    run.rays(screen.querySelector("[data-rays]"), s);
+    if (s.confetti) run.confetti(s, rel(screen, hero));
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-b]"), s);
+    if (s.bar) {
+      await run.wait(s.stagger);
+      run.rise(screen.querySelector("[data-barwrap]"), s);
+      const fill = screen.querySelector("[data-fill]");
+      await run.count(screen.querySelector("[data-pc]"), 0, 100, s.countMs, (v) => { fill.style.width = v + "%"; });
+    }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+  },
+});
+
+/* 10. First time */
+const FIRSTS = {
+  lesson: ["First lesson done!", "That's the hardest one. The next is easier.", "Next lesson"],
+  case: ["Your first case!", "You took a full history. That's how real ward rounds start.", "See how you did"],
+  mock: ["First mock exam done!", "Now you know what the real one feels like.", "See results"],
+  upload: ["First slides uploaded!", "We've turned them into questions for you.", "Start practising"],
+};
+moments.push({
+  id: "first-time", name: "First time", size: "Small",
+  summary: "Her first lesson, first case, first mock exam or first upload. Once each, ever.",
+  steps: s => [
+    s.shape === "bar" ? "A message bar slides down from the top of the screen." : "The screen dims and a sheet rises from the bottom.",
+    `After ${s.anticipation} ms the party popper kicks back and bursts (${s.swell}× swell).`,
+    `“${FIRSTS[s.which][0]}” and “${FIRSTS[s.which][1]}”.`,
+    s.shape === "bar" ? `It stays ${s.hold} ms, then slides away.` : `Button “${FIRSTS[s.which][2]}”.`,
+    `${s.confetti ? "Confetti from the popper" : "No confetti"}, sound “${soundName(s.sound)}”.`,
+  ],
+  dials: [
+    feelDials({ anticipation: 200, swell: 1.3, stagger: 160 }),
+    depthDials({ iconStyle: "clay", icon: "first-time", glow: 0.35, depth: 0.6 }),
+    { title: "This moment", open: true, fields: [
+      { k: "which", label: "Which first", type: "select", options: [["lesson", "First lesson"], ["case", "First case"], ["mock", "First mock exam"], ["upload", "First slides upload"]], d: "case" },
+      { k: "shape", label: "Shape", type: "select", options: [["sheet", "Sheet from the bottom"], ["bar", "Message bar from the top"]], d: "sheet" },
+      { k: "hold", label: "Message bar stays for", type: "range", min: 1000, max: 6000, step: 250, unit: "ms", d: 3000 },
+    ] },
+    confettiDials({ confetti: true, cOrigin: "center", cShape: "mix", cPalette: "brand", cCount: 70, cPower: 12, cSpread: 70, cSize: 9 }),
+    soundDials({ sound: "k:px_94", volume: 0.5, haptic: "success" }),
+  ],
+  render(screen, s) {
+    const [t, b, btn] = FIRSTS[s.which];
+    appBase(screen, { tab: { lesson: 0, case: 1, mock: 2, upload: 3 }[s.which] });
+    if (s.shape === "bar") {
+      screen.appendChild(el(`<div class="m-toast" data-toast><span data-hero style="display:inline-grid">${heroIcon(s.icon, s.iconStyle, 48)}</span><div><b>${esc(t)}</b><small>${esc(b)}</small></div></div>`));
+      return;
+    }
+    screen.appendChild(el(`<div class="m-dim" data-dim></div>`));
+    screen.appendChild(el(`<div class="m-sheet" data-sheet>
+      <div class="m-grab"></div>
+      <span data-hero style="position:relative;display:inline-grid;opacity:0">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "line" ? 64 : 104)}</span>
+      <h3 data-t style="margin:4px 0 0;font-size:24px;font-weight:800;opacity:0">${esc(t)}</h3>
+      <p data-b style="margin:0;color:var(--ink-muted);font-size:16px;opacity:0;text-wrap:balance">${esc(b)}</p>
+      <button class="m-btn" data-btn style="margin-top:8px;opacity:0">${esc(btn)}</button>
+    </div>`));
+  },
+  async play(screen, s, run) {
+    const hero = screen.querySelector("[data-hero]");
+    if (s.shape === "bar") {
+      const toast = screen.querySelector("[data-toast]");
+      await run.anim(toast, [{ transform: "translateY(-160%)" }, { transform: "translateY(0)" }], s);
+      await run.wait(s.anticipation);
+      run.fx(s); run.hero(hero, s); run.swell(hero, s);
+      if (s.confetti) run.confetti(s, rel(screen, hero));
+      await run.wait(s.hold);
+      await run.leave(toast, [{ transform: "translateY(0)" }, { transform: "translateY(-160%)" }], s);
+      return;
+    }
+    run.fade(screen.querySelector("[data-dim]"), 0, 1, 240);
+    await run.anim(screen.querySelector("[data-sheet]"), [{ transform: "translateY(105%)" }, { transform: "translateY(0)" }], s);
+    await run.wait(s.anticipation);
+    run.fx(s);
+    run.anim(hero, [{ opacity: 0, transform: "scale(.4) rotate(-12deg)" }, { opacity: 1, transform: `scale(${s.swell}) rotate(4deg)`, offset: .35 }, { opacity: 1, transform: "scale(1) rotate(0)" }], s, 1.6);
+    run.hero(hero, s);
+    if (s.confetti) { const r = rel(screen, hero); run.confetti(s, { x: r.x + 20, y: r.y - 20 }); }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-b]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+  },
+});
+
+/* 11. Streak lost (gentle, never a punishment) */
+moments.push({
+  id: "streak-lost", name: "Streak lost", size: "Small",
+  summary: "She opens the app after missing a day. Kind, quiet, and points to starting again.",
+  steps: s => [
+    "She opens the app; the Learn screen is showing.",
+    `After ${s.anticipation} ms, a sheet rises slowly. No confetti, ${s.sound === "none" ? "no sound" : `a soft “${soundName(s.sound)}”`}.`,
+    `The broken bolt drifts apart and comes back together.`,
+    `“${sub(s.title, s)}” and “${sub(s.body, s)}” fade in.`,
+    s.best ? `A small line shows her best streak (${s.bestN} days) so the effort still counts.` : "No best-streak line.",
+    `Button “${s.button}”${s.later ? ", with “Not now” under it" : ""}.`,
+  ],
+  dials: [
+    feelDials({ stiffness: 120, damping: 26, anticipation: 400, stagger: 220, swell: 1.08, rise: 8 }),
+    depthDials({ iconStyle: "clay", icon: "streak-lost", glow: 0, depth: 0.5, gloss: false }),
+    { title: "This moment", open: true, fields: [
+      { k: "lost", label: "Streak that ended", type: "range", min: 2, max: 100, step: 1, d: 12 },
+      { k: "best", label: "Show best streak", type: "toggle", d: true },
+      { k: "bestN", label: "Best streak", type: "range", min: 2, max: 200, step: 1, d: 18 },
+      { k: "later", label: "“Not now” link", type: "toggle", d: true },
+      { k: "title", label: "Title", type: "text", d: "Your {lost}-day streak ended" },
+      { k: "body", label: "Line under it", type: "text", d: "It happens. One lesson today starts a new one." },
+      { k: "button", label: "Button", type: "text", d: "Start a new streak" },
+    ] },
+    confettiDials({ confetti: false }),
+    soundDials({ sound: "k:px_103", volume: 0.4, pitch: 1, haptic: "none" }),
+  ],
+  render(screen, s) {
+    appBase(screen, { streak: 0 });
+    screen.appendChild(el(`<div class="m-dim" data-dim></div>`));
+    screen.appendChild(el(`<div class="m-sheet" data-sheet>
+      <div class="m-grab"></div>
+      <span data-hero style="position:relative;display:inline-grid;opacity:0">${heroIcon(s.icon, s.iconStyle, s.iconStyle === "line" ? 56 : 96)}</span>
+      <h3 data-t style="margin:4px 0 0;font-size:22px;font-weight:800;opacity:0;text-wrap:balance">${esc(sub(s.title, s))}</h3>
+      <p data-b style="margin:0;color:var(--ink-muted);font-size:16px;opacity:0;text-wrap:balance">${esc(sub(s.body, s))}</p>
+      <p data-best class="${s.best ? "" : "hidden-part"}" style="margin:0;font-size:13px;font-weight:700;color:var(--ink-subtle);opacity:0">Best streak: ${s.bestN} days</p>
+      <button class="m-btn" data-btn style="margin-top:8px;opacity:0">${esc(s.button)}</button>
+      <button class="m-btn quiet ${s.later ? "" : "hidden-part"}" data-btn2 style="opacity:0">Not now</button>
+    </div>`));
+  },
+  async play(screen, s, run) {
+    await run.wait(s.anticipation);
+    run.fade(screen.querySelector("[data-dim]"), 0, 1, 400);
+    await run.anim(screen.querySelector("[data-sheet]"), [{ transform: "translateY(105%)" }, { transform: "translateY(0)" }], s);
+    const hero = screen.querySelector("[data-hero]");
+    run.fx(s);
+    run.fade(hero, 0, 1, 400);
+    run.hero(hero, s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-t]"), s);
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-b]"), s);
+    if (s.best) { await run.wait(s.stagger); run.rise(screen.querySelector("[data-best]"), s); }
+    await run.wait(s.stagger);
+    run.rise(screen.querySelector("[data-btn]"), s);
+    if (s.later) { await run.wait(s.stagger / 2); run.rise(screen.querySelector("[data-btn2]"), s); }
+  },
+});
+
+/* 12. All your icons, side by side */
+moments.push({
+  id: "icon-gallery", name: "All your icons", size: "Preview",
+  summary: "Your icons with their micro-animations. Tap any icon in the phone to replay just that one.",
+  steps: s => [
+    `Each icon plays its own animation, ${s.gap} ms after the one before.`,
+    s.loopIcon ? "They keep repeating every few seconds." : "Then each floats gently in place.",
+    "Every moment in the list uses one of these.",
+  ],
+  dials: [
+    { title: "Gallery", open: true, fields: [
+      { k: "gap", label: "Gap between icons", type: "range", min: 0, max: 800, step: 20, unit: "ms", d: 260 },
+      { k: "size", label: "Icon size", type: "range", min: 48, max: 104, step: 4, unit: "px", d: 84 },
+      { k: "glow", label: "Glow strength", type: "range", min: 0, max: 1.5, step: 0.05, d: 0.3 },
+      { k: "glowColor", label: "Glow colour", type: "select", options: [["245 197 24", "Yellow"], ["200 16 46", "MedPrep red"], ["22 121 74", "Green"], ["255 140 40", "Warm orange"], ["120 160 255", "Cool blue"]], d: "245 197 24" },
+      { k: "depth", label: "Shadow depth", type: "range", min: 0, max: 1.5, step: 0.05, d: 0.6 },
+      { k: "loopIcon", label: "Keep animating", type: "toggle", d: false },
+    ] },
+  ],
+  render(screen, s) {
+    const short = { "streak-daily": "Streak up", "streak-started": "Streak started", "streak-milestone": "Milestone", "lesson-complete": "Lesson done",
+      "topic-passed": "Topic passed", "course-finished": "Course done", "jump-passed": "Jump paper", "mock-passed": "Mock exam",
+      "topic-mastered": "Mastered", "first-time": "First time", "streak-lost": "Streak lost" };
+    screen.innerHTML = `<div class="gallery"><h3>Your icons</h3><p>Tap one to replay it.</p>${
+      Object.keys(CLAY).map((k) => `<button type="button" data-g="${k}">${clayIcon(k, s.size, "")}<span>${short[k]}</span></button>`).join("")}</div>`;
+    for (const b of screen.querySelectorAll("[data-g]")) b.addEventListener("click", () => playHero(b, state[current].loopIcon));
+  },
+  async play(screen, s, run) {
+    for (const b of screen.querySelectorAll("[data-g]")) { run.hero(b, s); await run.wait(s.gap); }
+  },
+});
+
+/* ───────────── Utilities ───────────── */
+function soundName(v) { if (!v || v === "none") return "none"; const px = PIXABAY.find((o) => o[0] === v); if (px) return px[1]; return v.startsWith("k:") ? v.slice(2).replace(/^jingles_/, "").replace(/_/g, " ") : v; }
+function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function fmt(t, s) { return String(t).replace(/\{next\}/g, (s.day ?? 0) + 1).replace(/\{after\}/g, (s.day ?? 0) + 2).replace(/\{n\}/g, s.milestone ?? ""); }
+function sub(t, s) { const v = { ...s, next: (s.skipped ?? 0) + 2 }; return String(t).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
+function rel(screen, node) { const a = screen.getBoundingClientRect(), b = node.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 }; }
+
+/* ───────────── Runner ───────────── */
+const screen = document.getElementById("screen");
+let confetti = new Confetti(screen);
+let reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let runId = 0;
+
+function makeRun(id) {
+  const alive = () => id === runId;
+  const guard = (p) => p.then((v) => { if (!alive()) throw new Error("stale"); return v; });
+  const run = {
+    wait: (ms) => guard(new Promise((r) => setTimeout(r, reduce ? 0 : ms))),
+    anim(node, frames, s, overshoot = 1, durOverride = 0) {
+      if (!node) return Promise.resolve();
+      const sp = spring(s.stiffness, s.damping);
+      const opts = durOverride
+        ? { duration: reduce ? 1 : durOverride, easing: "ease-in-out", fill: "both" }
+        : overshoot > 1
+          ? { duration: reduce ? 1 : Math.max(380, sp.duration * 0.9), easing: "ease-out", fill: "both" }
+          : { duration: reduce ? 1 : sp.duration, easing: sp.easing, fill: "both" };
+      return guard(node.animate(frames, opts).finished.catch(() => {}));
+    },
+    leave(node, frames) { return guard(node.animate(frames, { duration: reduce ? 1 : 300, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "both" }).finished.catch(() => {})); },
+    fade(node, a, b, ms) { return guard(node.animate([{ opacity: a }, { opacity: b }], { duration: reduce ? 1 : ms, easing: "ease", fill: "both" }).finished.catch(() => {})); },
+    rise(node, s) { return run.anim(node, [{ opacity: 0, transform: `translateY(${s.rise}px)` }, { opacity: 1, transform: "translateY(0)" }], s); },
+    swell(node, s) {
+      return run.anim(node, [{ transform: "scale(1)" }, { transform: `scale(${s.swell})`, offset: 0.18 }, { transform: "scale(1)" }], s, 1.4);
+    },
+    roll(node, from, to, s) {
+      node.innerHTML = `<span>${from}</span><span>${to}</span>`;
+      const h = node.parentElement.getBoundingClientRect().height || 16;
+      const sp = spring(s.stiffness, s.damping);
+      return guard(node.animate([{ transform: "translateY(0)" }, { transform: `translateY(-${h}px)` }], { duration: reduce ? 1 : sp.duration, easing: sp.easing, fill: "both" }).finished.then(() => { node.getAnimations().forEach(a => a.cancel()); node.innerHTML = `<span>${to}</span>`; }).catch(() => {}));
+    },
+    count(node, from, to, ms, onStep) {
+      return guard(new Promise((res) => {
+        const start = performance.now(), dur = reduce ? 1 : ms;
+        const tick = (now) => {
+          if (!alive()) return res();
+          const p = Math.min(1, Math.max(0, (now - start) / dur)), e = 1 - Math.pow(1 - p, 3), v = Math.round(from + (to - from) * e);
+          node.textContent = v; onStep?.(from + (to - from) * e);
+          if (p < 1) requestAnimationFrame(tick); else res();
+        };
+        requestAnimationFrame(tick);
+      }));
+    },
+    confetti(s, origin) {
+      if (reduce) return;
+      setTimeout(() => {
+        if (!alive()) return;
+        confetti.burst({ origin: s.cOrigin, shape: s.cShape, palette: s.cPalette, count: s.cCount, size: s.cSize, power: s.cPower, spread: s.cSpread, gravity: s.cGravity, drag: s.cDrag, duration: s.cDuration }, origin);
+      }, s.cDelay);
+    },
+    fx(s) {
+      if (soundOn) playSound(s.sound, s.volume, s.pitch);
+      if (s.haptic !== "none") buzz(s.haptic);
+    },
+    hero(node, s) { if (alive()) playHero(node, s.loopIcon); },
+    rays(node, s) {
+      if (!node || !s.rays) return;
+      node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: reduce ? 1 : 500, fill: "both" });
+      if (!reduce) node.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: s.raysSpin * 1000, iterations: Infinity });
+    },
+  };
+  return run;
+}
+
+/* ───────────── State, dials and saving ───────────── */
+const state = {};          // current settings per moment
+const saved = {};          // last saved settings per moment
+let current = moments[0].id;
+let soundOn = true, autoReplay = true;
+let db = null;
+
+function defaultsOf(m) {
+  const s = {};
+  for (const g of m.dials) for (const f of g.fields) s[f.k] = f.num ? Number(f.d) : f.d;
+  return s;
+}
+for (const m of moments) state[m.id] = defaultsOf(m);
+const momentById = (id) => moments.find((m) => m.id === id);
+
+function renderList() {
+  const nav = document.getElementById("momentList");
+  nav.querySelectorAll(".moment-btn").forEach((b) => b.remove());
+  for (const m of moments) {
+    const isSaved = !!saved[m.id];
+    const b = el(`<button class="moment-btn" type="button" aria-current="${m.id === current}">
+      <span style="min-width:0">${esc(m.name)}<br><span class="size">${m.size}</span></span>
+      <span class="badge ${isSaved ? "saved" : "draft"}">${isSaved ? "Saved" : "Not saved"}</span></button>`);
+    b.addEventListener("click", () => { current = m.id; renderAll(); play(); });
+    nav.appendChild(b);
+  }
+}
+
+function renderSteps() {
+  const m = momentById(current), s = state[current];
+  document.getElementById("steps").innerHTML = `<h3>${esc(m.name)} · what happens</h3><p>${esc(m.summary)}</p><ol>${m.steps(s).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>`;
+}
+
+function changedFromSaved() {
+  const a = saved[current]; if (!a) return true;
+  return JSON.stringify(strip(a)) !== JSON.stringify(state[current]);
+}
+
+function renderDials() {
+  const m = momentById(current), s = state[current];
+  const wrap = document.getElementById("dials");
+  const savedAt = saved[current]?.__at;
+  wrap.innerHTML = `
+    <div class="dials-head"><h2>${esc(m.name)}</h2>
+      <div class="actions">
+        <button class="lab-btn primary" type="button" id="saveBtn">Save</button>
+        <button class="lab-btn" type="button" id="revertBtn" ${saved[current] ? "" : "disabled"}>Back to saved</button>
+        <button class="lab-btn" type="button" id="defaultBtn">Suggested values</button>
+        <button class="lab-btn" type="button" id="copyBtn">Copy settings</button>
+      </div>
+      <div class="save-status" id="saveStatus"></div></div>
+    <div class="global">
+      <div class="field toggle"><span class="label">Sound</span><label class="switch"><input type="checkbox" id="g-sound" ${soundOn ? "checked" : ""}><span></span></label></div>
+      <div class="field toggle"><span class="label">Replay on every change</span><label class="switch"><input type="checkbox" id="g-auto" ${autoReplay ? "checked" : ""}><span></span></label></div>
+      <div class="field toggle"><span class="label">Preview “reduce motion”</span><label class="switch"><input type="checkbox" id="g-reduce" ${reduce ? "checked" : ""}><span></span></label></div>
+    </div>
+    <p class="hint">Words: <code>{next}</code> and <code>{after}</code> become tomorrow's and the day after's streak; <code>{n}</code> is the milestone; <code>{name}</code>, <code>{lost}</code> and <code>{next}</code> fill in the names and numbers set below. Vibration only works on Android phones.</p>`;
+  for (const g of m.dials) {
+    const det = el(`<details class="group" ${g.open ? "open" : ""}><summary>${esc(g.title)}</summary><div class="fields"></div></details>`);
+    const box = det.querySelector(".fields");
+    for (const f of g.fields) box.appendChild(fieldEl(f, s));
+    wrap.appendChild(det);
+  }
+  updateSaveStatus(savedAt);
+  wrap.querySelector("#saveBtn").addEventListener("click", save);
+  wrap.querySelector("#revertBtn").addEventListener("click", () => { if (saved[current]) { state[current] = strip(saved[current]); renderAll(); play(); } });
+  wrap.querySelector("#defaultBtn").addEventListener("click", () => { state[current] = defaultsOf(m); renderAll(); play(); });
+  wrap.querySelector("#copyBtn").addEventListener("click", async (e) => {
+    const text = JSON.stringify({ moment: current, settings: state[current] }, null, 2);
+    try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; } catch { e.target.textContent = "Copy failed"; }
+    setTimeout(() => { e.target.textContent = "Copy settings"; }, 1500);
+  });
+  wrap.querySelector("#g-sound").addEventListener("change", (e) => { soundOn = e.target.checked; });
+  wrap.querySelector("#g-auto").addEventListener("change", (e) => { autoReplay = e.target.checked; });
+  wrap.querySelector("#g-reduce").addEventListener("change", (e) => { reduce = e.target.checked; play(); });
+}
+
+function updateSaveStatus(at) {
+  const st = document.getElementById("saveStatus"); if (!st) return;
+  if (!db) { st.textContent = "Saving isn't connected in this view. Use “Copy settings” and paste them to Claude instead."; return; }
+  if (!saved[current]) { st.textContent = "Not saved yet. Claude only builds moments you've saved."; return; }
+  st.textContent = changedFromSaved() ? "Changed since you last saved." : `Saved ${at ? new Date(at).toLocaleString() : ""}. Claude will build this version.`;
+}
+
+function fieldEl(f, s) {
+  const id = `f-${current}-${f.k}`;
+  let node;
+  if (f.type === "range") {
+    node = el(`<div class="field"><label for="${id}"><span>${esc(f.label)}</span><output id="${id}-o">${s[f.k]}${f.unit || ""}</output></label>
+      <input type="range" id="${id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${s[f.k]}"></div>`);
+    const input = node.querySelector("input"), out = node.querySelector("output");
+    input.addEventListener("input", () => { s[f.k] = Number(input.value); out.textContent = input.value + (f.unit || ""); changed(); });
+  } else if (f.type === "toggle") {
+    node = el(`<div class="field toggle"><label for="${id}">${esc(f.label)}</label><label class="switch"><input type="checkbox" id="${id}" ${s[f.k] ? "checked" : ""}><span></span></label></div>`);
+    const input = node.querySelector("input");
+    input.addEventListener("change", () => { s[f.k] = input.checked; changed(); });
+  } else if (f.type === "select") {
+    const opt = ([v, t]) => `<option value="${v}" ${String(s[f.k]) === v ? "selected" : ""}>${esc(t)}</option>`;
+    const groups = [...new Set(f.options.map((o) => o[2]).filter(Boolean))];
+    const html = groups.length
+      ? f.options.filter((o) => !o[2]).map(opt).join("") + groups.map((g) => `<optgroup label="${esc(g)}">${f.options.filter((o) => o[2] === g).map(opt).join("")}</optgroup>`).join("")
+      : f.options.map(opt).join("");
+    node = el(`<div class="field"><label for="${id}">${esc(f.label)}</label><select id="${id}">${html}</select>${f.listen ? `<button type="button" class="lab-btn listen">▶ Listen</button>` : ""}</div>`);
+    const input = node.querySelector("select");
+    input.addEventListener("change", () => {
+      s[f.k] = f.num ? Number(input.value) : input.value;
+      if (f.listen) playSound(s[f.k], s.volume ?? 0.5, s.pitch ?? 1);
+      changed();
+    });
+    node.querySelector(".listen")?.addEventListener("click", () => playSound(s[f.k], s.volume ?? 0.5, s.pitch ?? 1));
+  } else {
+    node = el(`<div class="field"><label for="${id}">${esc(f.label)}</label><input type="text" id="${id}" value="${esc(s[f.k])}"></div>`);
+    const input = node.querySelector("input");
+    input.addEventListener("input", () => { s[f.k] = input.value; changed(); });
+  }
+  return node;
+}
+
+let changeTimer = 0;
+function changed() {
+  renderSteps(); updateSaveStatus(saved[current]?.__at);
+  clearTimeout(changeTimer);
+  changeTimer = setTimeout(() => { if (autoReplay) play(); else show(); }, 350);
+}
+
+function strip(o) { const c = { ...o }; delete c.__at; return c; }
+
+async function save() {
+  const btn = document.getElementById("saveBtn");
+  if (!db) { updateSaveStatus(); return; }
+  btn.disabled = true; btn.textContent = "Saving…";
+  const at = new Date().toISOString();
+  try {
+    await db.doc(`moments/${current}`).set({ moment: current, name: momentById(current).name, settings: state[current], savedAt: at });
+    saved[current] = { ...structuredClone(state[current]), __at: at };
+    btn.textContent = "Saved";
+  } catch (e) {
+    btn.textContent = "Save failed";
+    document.getElementById("saveStatus").textContent = "Couldn't save (" + (e?.code || "error") + "). Try again, or use Copy settings.";
+  }
+  setTimeout(() => { btn.disabled = false; btn.textContent = "Save"; }, 1200);
+  renderList(); updateSaveStatus(at);
+}
+
+/* ───────────── Show and play ───────────── */
+function show() {
+  runId++;
+  confetti.stop();
+  const m = momentById(current);
+  screen.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  const s = state[current];
+  m.render(screen, s);
+  screen.style.setProperty("--glow", s.glow ?? 0.7);
+  screen.style.setProperty("--depth", s.depth ?? 0.7);
+  screen.style.setProperty("--glow-rgb", s.glowColor ?? "245 197 24");
+  screen.classList.toggle("gloss", !!s.gloss);
+  for (const r of screen.querySelectorAll(".rays")) r.style.opacity = "0";
+  for (const k of [s.sound, s.unlockSound]) if (typeof k === "string" && k.startsWith("k:")) loadBuffer(k.slice(2));
+  confetti = new Confetti(screen);
+  mountLotties(screen, runId);
+}
+async function play() {
+  show();
+  const id = runId, run = makeRun(id);
+  try { await momentById(current).play(screen, state[current], run); } catch (e) { if (e?.message !== "stale") console.error(e); }
+}
+function renderAll() { renderList(); renderSteps(); renderDials(); show(); }
+
+document.getElementById("playBtn").addEventListener("click", () => { ctx(); play(); });
+document.getElementById("resetStageBtn").addEventListener("click", show);
+window.addEventListener("resize", () => confetti.size());
+
+renderAll();
+
+/* ───────────── Connect saved settings ───────────── */
+(async () => {
+  const note = document.getElementById("storeNote");
+  try { db = window.claude?.use ? await window.claude.use("db") : null; } catch { db = null; }
+  if (!db) { note.textContent = "Saving isn't available here. Use “Copy settings” instead."; note.classList.add("warn"); updateSaveStatus(); return; }
+  try {
+    const snap = await db.collection("moments").get();
+    for (const d of snap.docs) {
+      const data = d.data(); const m = momentById(d.id);
+      if (!m || !data?.settings) continue;
+      const merged = { ...defaultsOf(m), ...data.settings };
+      saved[d.id] = { ...merged, __at: data.savedAt };
+      state[d.id] = structuredClone(merged);
+    }
+    note.textContent = `Saving connected · ${Object.keys(saved).length} of ${moments.length} moments saved`;
+    renderAll();
+  } catch (e) {
+    note.textContent = "Couldn't load saved settings (" + (e?.code || "error") + "). Saving may still work.";
+    note.classList.add("warn");
+  }
+})();
+})();
+</script>
+
+</body></html>

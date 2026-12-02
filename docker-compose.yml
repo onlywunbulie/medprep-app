@@ -1,0 +1,31 @@
+# Local Postgres for development.
+#
+#   docker compose up -d
+#
+# Then set in .env.local:
+#   DATABASE_URL="postgresql://medprep:medprep@localhost:5432/medprep"
+#
+# Production uses Neon; this exists so the app can be run and seeded without
+# a cloud account.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: medprep-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: medprep
+      POSTGRES_PASSWORD: medprep
+      POSTGRES_DB: medprep
+    ports:
+      - "5432:5432"
+    volumes:
+      - medprep-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medprep -d medprep"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  medprep-pgdata:

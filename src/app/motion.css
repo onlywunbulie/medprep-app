@@ -1,0 +1,527 @@
+/**
+ * Motion.
+ *
+ * Everything that moves in the app is timed from this file, so it all feels
+ * like one physical system: calm, never bouncy, never snappy.
+ *
+ *  - Arrivals use one gentle spring (stiffness 180, damping 22, mass 1). It
+ *    settles in about 0.6s with a barely visible 1% give, and never bounces.
+ *  - Departures are quicker and plainer: 300ms easing in.
+ *  - Content does not fade in. Only dims, backdrops and whole pages do.
+ *  - Nothing loops while the screen is idle.
+ *  - Reduced-motion settings cut every duration to 1ms (bottom of the file).
+ */
+
+:root {
+  /* The spring above, sampled as a CSS easing curve. Run it for 600ms. */
+  --spring: linear(
+    0, 0.033 3.3%, 0.11 6.7%, 0.212 10%, 0.323 13.3%, 0.434 16.7%, 0.538 20%,
+    0.632 23.3%, 0.713 26.7%, 0.782 30%, 0.839 33.3%, 0.885 36.7%, 0.921 40%,
+    0.949 43.3%, 0.97 46.7%, 0.985 50%, 0.995 53.3%, 1.002 56.7%, 1.007 60%,
+    1.009 63.3%, 1.01 66.7%, 1.01 73.3%, 1.009 76.7%, 1.008 80%, 1.006 83.3%,
+    1.005 86.7%, 1.004 90%, 1.003 93.3%, 1
+  );
+  --spring-duration: 600ms;
+
+  /* Leaving: quicker, plainer, no overshoot. */
+  --exit-ease: cubic-bezier(0.4, 0, 1, 1);
+  --exit-duration: 300ms;
+
+  /* Colour and other timed changes: calm, not snappy. */
+  --pace: 220ms;
+
+  /* How long a press takes to bottom out before springing back. */
+  --press-in: 90ms;
+}
+
+/* ─── Press ──────────────────────────────────────────────────────────────────
+   Everything pressable gives under the finger and springs back. Written
+   outside Tailwind's layers on purpose: it then wins over each element's own
+   `transition` class, so no button can drift onto a different timing.
+
+   Plain buttons shrink a touch (0.97; small icon controls 0.94 with
+   `press-sm`). The chunky raised buttons and path nodes already bottom out
+   along their edge, so they keep that instead of also shrinking. */
+
+:where(button, select, summary, .press, .btn, .btn-raised, .node-press) {
+  transition-property:
+    color, background-color, border-color, outline-color, opacity, filter,
+    box-shadow, transform, translate, scale;
+  transition-duration:
+    var(--pace), var(--pace), var(--pace), var(--pace), var(--pace),
+    var(--pace), var(--spring-duration), var(--spring-duration),
+    var(--spring-duration), var(--spring-duration);
+  transition-timing-function:
+    ease, ease, ease, ease, ease, ease, var(--spring), var(--spring),
+    var(--spring), var(--spring);
+}
+
+:where(button, select, summary, .press, .btn, .btn-raised, .node-press):active:not(:disabled) {
+  transition-duration:
+    var(--pace), var(--pace), var(--pace), var(--pace), var(--pace),
+    var(--pace), var(--press-in), var(--press-in), var(--press-in),
+    var(--press-in);
+  transition-timing-function:
+    ease, ease, ease, ease, ease, ease, ease-out, ease-out, ease-out, ease-out;
+}
+
+:where(button, summary, .press, .btn):not(.btn-raised, .node-press, .btn-primary, .btn-secondary, .btn-danger, .btn-inverse):active:not(:disabled) {
+  scale: 0.97;
+}
+
+:where(.press-sm):active:not(:disabled) {
+  scale: 0.94;
+}
+
+/* ─── Arrivals ───────────────────────────────────────────────────────────────
+   A new message or card rises a little and settles. No fade: it is there at
+   once, it just lands. */
+
+@keyframes rise {
+  from {
+    translate: 0 var(--rise-from, 10px);
+  }
+}
+
+/* Keeps something out of sight until its turn, then shows it whole. */
+@keyframes hold-hidden {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@utility animate-rise {
+  animation: rise var(--spring-duration) var(--spring) backwards;
+}
+
+/* A big card travels further. */
+@utility animate-rise-lg {
+  --rise-from: 28px;
+  animation: rise var(--spring-duration) var(--spring) backwards;
+}
+
+/* Drops from its trigger, for panels that open downwards. */
+@utility animate-drop {
+  --rise-from: -8px;
+  animation: rise var(--spring-duration) var(--spring) backwards;
+}
+
+/* The explanation that follows a revealed result, ~160ms behind it. */
+@utility animate-rise-late {
+  animation:
+    rise var(--spring-duration) var(--spring) var(--reveal-delay, 160ms)
+      backwards,
+    hold-hidden 1ms step-end var(--reveal-delay, 160ms) backwards;
+}
+
+/* Newly shown items arrive one after another, 50ms apart. */
+@utility stagger {
+  & > * {
+    animation:
+      rise var(--spring-duration) var(--spring) backwards,
+      hold-hidden 1ms step-end backwards;
+    animation-delay: calc(var(--stagger-start, 0ms) + var(--i, 0) * 50ms);
+  }
+  & > :nth-child(2) { --i: 1; }
+  & > :nth-child(3) { --i: 2; }
+  & > :nth-child(4) { --i: 3; }
+  & > :nth-child(5) { --i: 4; }
+  & > :nth-child(6) { --i: 5; }
+  & > :nth-child(7) { --i: 6; }
+  & > :nth-child(8) { --i: 7; }
+  & > :nth-child(9) { --i: 8; }
+  & > :nth-child(10) { --i: 9; }
+  & > :nth-child(n + 11) { --i: 10; }
+}
+
+/* ─── Small moments ──────────────────────────────────────────────────────────
+   Quick swell, then the spring brings it home. The first 110ms of a 710ms
+   run is the swell (15.5%); the rest is the spring. */
+
+@keyframes swell {
+  0% {
+    scale: 1;
+    animation-timing-function: ease-out;
+  }
+  15.5% {
+    scale: var(--swell-to, 1.22);
+    animation-timing-function: var(--spring);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* Something switching on: a tick, a saved mark. */
+@utility animate-swell {
+  animation: swell 710ms;
+}
+
+/* A counter or badge changing. */
+@utility animate-count-pop {
+  --swell-to: 1.3;
+  animation: swell 710ms;
+}
+
+/* A right answer landing. Big surfaces swell only slightly. */
+@utility animate-pop {
+  --swell-to: 1.04;
+  animation: swell 710ms;
+}
+
+/* A wrong pair refuses rather than scores it. */
+@keyframes shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -5px 0;
+  }
+  75% {
+    translate: 5px 0;
+  }
+}
+
+@utility animate-shake {
+  animation: shake 260ms ease-in-out;
+}
+
+/* A number rolling one step: up from below when it grows, down from above
+   when it shrinks. The wrapper clips, so the digits slide into place. */
+@keyframes roll-up {
+  from {
+    translate: 0 0.7em;
+  }
+}
+
+@keyframes roll-down {
+  from {
+    translate: 0 -0.7em;
+  }
+}
+
+@utility animate-roll-up {
+  animation: roll-up var(--roll-step, 180ms) ease-out;
+}
+
+@utility animate-roll-down {
+  animation: roll-down var(--roll-step, 180ms) ease-out;
+}
+
+/**
+ * The "Start" marker above the topic she is on.
+ *
+ * On a path of near-identical nodes, the thing that moves is the thing to do
+ * next. It bobs three times as the path opens, then rests: nothing on a
+ * screen should keep moving while she is reading it.
+ */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@utility animate-bob {
+  animation: bob 1.6s ease-in-out 3;
+}
+
+/* ─── Waiting ────────────────────────────────────────────────────────────────
+   Typing dots while someone "thinks". This only runs while something is
+   actually happening, so it is not idle motion. */
+
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    opacity: 0.35;
+  }
+  30% {
+    translate: 0 -3px;
+    opacity: 1;
+  }
+}
+
+@utility typing-dot {
+  animation: typing 1.2s ease-in-out infinite;
+
+  &:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  &:nth-child(3) {
+    animation-delay: 300ms;
+  }
+}
+
+/* ─── Departures ─────────────────────────────────────────────────────────────
+   A removed row fades out, then the space closes and the rows below glide up
+   on the spring. */
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@utility animate-leave {
+  animation: leave 200ms ease-in forwards;
+}
+
+@utility collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--spring-duration) var(--spring);
+
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &[data-collapsed] {
+    grid-template-rows: 0fr;
+  }
+}
+
+/* ─── Sheets ─────────────────────────────────────────────────────────────────
+   Rise from the bottom over a dim that eases in; lower away when closed. */
+
+@keyframes sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    translate: 0 100%;
+  }
+}
+
+@keyframes dim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dim-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.sheet-dim {
+  animation: dim-in 240ms ease-out both;
+}
+
+.sheet-dim[data-leaving] {
+  animation: dim-out 200ms ease-in forwards;
+}
+
+.sheet-panel {
+  animation: sheet-in var(--spring-duration) var(--spring) both;
+}
+
+.sheet-panel[data-leaving] {
+  animation: sheet-out var(--exit-duration) var(--exit-ease) forwards;
+}
+
+/* A panel that drops from its trigger leaves quickly the same way. */
+@keyframes drop-out {
+  to {
+    translate: 0 -8px;
+    opacity: 0;
+  }
+}
+
+.drop-panel[data-leaving] {
+  animation: drop-out 200ms var(--exit-ease) forwards;
+}
+
+/* ─── Pages ──────────────────────────────────────────────────────────────────
+   The app shell names the page `page` and sets `data-nav` on <html> to say
+   how a navigation should look (see `navDirection` in lib/motion.ts).
+
+     ease       most pages: the old page goes at once and the new one eases
+                in over the plain background, so two pages never show through
+                each other
+     forward    into a lesson: it slides in solid from the right
+     back       out of a lesson: it slides away to the right, uncovering the
+                page underneath already in place */
+
+::view-transition {
+  /* Taps during a transition reach the live page instead of being lost. */
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(page),
+::view-transition-old(page),
+::view-transition-new(page) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The bottom tab bar stays put above everything that moves. When it appears
+   or disappears, it does so at once. */
+::view-transition-group(bottom-nav) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-old(bottom-nav) {
+  display: none;
+}
+
+::view-transition-new(bottom-nav) {
+  animation: none;
+}
+
+@keyframes page-ease-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes page-out {
+  to {
+    translate: 100% 0;
+  }
+}
+
+:root[data-nav="ease"]::view-transition-old(page) {
+  display: none;
+}
+
+:root[data-nav="ease"]::view-transition-new(page) {
+  animation: page-ease-in 280ms ease-out both;
+}
+
+:root[data-nav="forward"]::view-transition-new(page) {
+  animation: page-in var(--spring-duration) var(--spring) both;
+  box-shadow: -8px 0 24px rgb(13 20 28 / 0.06);
+}
+
+:root[data-nav="back"]::view-transition-old(page) {
+  z-index: 1;
+  animation: page-out var(--exit-duration) var(--exit-ease) both;
+  box-shadow: -8px 0 24px rgb(13 20 28 / 0.06);
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────────────
+   Durations cut to 1ms rather than removed, so anything that waits for an
+   animation to end still hears about it. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* ─── Tabs ───────────────────────────────────────────────────────────────────
+   The active-tab highlight travels to the new tab. Not the shared spring: the
+   owner wants to watch it travel, and the spring covers half the distance in
+   the first eighth of a second. A slower, even curve instead: eases off the
+   old tab, travels, settles softly. Kept on its own layer so work on the page
+   cannot make it stutter. */
+
+:root {
+  --tab-travel: 520ms;
+  --tab-ease: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* Phone bottom bar: moved on the page. */
+@utility tab-glide {
+  will-change: transform;
+  transition:
+    transform var(--tab-travel) var(--tab-ease),
+    opacity var(--pace) ease;
+}
+
+/* Computer side menu: moved by the page change itself, which the browser
+   animates from the old tab to the new one. Firefox shows a still picture of
+   the page during the change, so moving it on the page could not be seen.
+   Browsers without page changes of this kind fall back to moving it here. */
+@utility rail-glide {
+  transition: opacity var(--pace) ease;
+
+  @supports not (view-transition-name: none) {
+    transition:
+      transform var(--tab-travel) var(--tab-ease),
+      opacity var(--pace) ease;
+  }
+}
+
+::view-transition-group(rail-highlight) {
+  z-index: 1;
+  animation-duration: var(--tab-travel);
+  animation-timing-function: var(--tab-ease);
+}
+
+/* The rows' text stays above the travelling box. Set outright rather than
+   left to drawing order, which Firefox resolved the other way: the box
+   covered the text of the tab it landed on until it stopped. */
+::view-transition-group(rail-tab-0),
+::view-transition-group(rail-tab-1),
+::view-transition-group(rail-tab-2),
+::view-transition-group(rail-tab-3) {
+  z-index: 2;
+  /* Rows do not move, so nothing to animate. Firefox otherwise animated the
+     clicked row from its mid-press size back to full, which read as the icon
+     popping or shaking. */
+  animation: none;
+}
+
+/* Old and new are the same pink box: show one, no cross-fade. */
+::view-transition-old(rail-highlight) {
+  display: none;
+}
+
+::view-transition-new(rail-highlight) {
+  animation: none;
+}
+
+/* The rows are named only to stay painted above the box. They switch straight
+   to their new look: the default cross-fade left the text nearly invisible
+   halfway through in Firefox. */
+::view-transition-old(rail-tab-0),
+::view-transition-old(rail-tab-1),
+::view-transition-old(rail-tab-2),
+::view-transition-old(rail-tab-3) {
+  display: none;
+}
+
+::view-transition-new(rail-tab-0),
+::view-transition-new(rail-tab-1),
+::view-transition-new(rail-tab-2),
+::view-transition-new(rail-tab-3) {
+  animation: none;
+}

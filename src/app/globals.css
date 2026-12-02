@@ -1,0 +1,478 @@
+@import "tailwindcss";
+/* Every animation, transition and press in the app. */
+@import "./motion.css";
+
+/**
+ * Design tokens.
+ *
+ * Every colour in the app resolves through a semantic name defined here —
+ * `bg-surface`, not `bg-white`; `text-ink-muted`, not `text-slate-500`. The
+ * point is that restyling is a change to this file rather than a find-and-
+ * replace across every page, which is how a codebase ends up with three
+ * slightly different reds.
+ *
+ * COLOUR RULES, so they survive contact with new screens:
+ *
+ *  - `primary` (medical red) is identity and primary action. Sidebar active
+ *    state, the wordmark, the main button on a screen.
+ *  - `correct` / `wrong` are answer feedback and nothing else. `wrong` shares
+ *    red's family, so correctness is distinguished by *treatment* rather than
+ *    hue alone: feedback is always a tinted panel with an icon, never a filled
+ *    button. A filled red rectangle in this app means "press me", always.
+ *  - The secondaries carry meaning, not decoration: blue = written/theory,
+ *    purple = viva, pink = uploads, amber = streak.
+ *
+ * Tokens are declared as plain custom properties on `:root` and re-exported
+ * through `@theme inline`. Nothing in the app names a literal colour, so a
+ * whole palette can be swapped here without touching a single component.
+ *
+ * THE APP IS LIGHT-ONLY for now, by decision — one appearance to review per
+ * change instead of two, while the look is still moving. Restoring dark mode
+ * means adding a `@media (prefers-color-scheme: dark)` block that redefines
+ * these same custom properties, and nothing else: no component changes, no
+ * `dark:` variants. That cheapness is the whole point of this file.
+ */
+
+:root {
+  /* Light only, deliberately. Without this the browser still renders native
+     widgets — scrollbars, textareas, date pickers, autofill — in the OS's dark
+     styling, which is why a light page on a dark machine looks half-broken. */
+  color-scheme: light;
+
+  /* Surfaces — medical white: the page is genuinely white, like paper or a
+     lab coat, not the usual off-grey app canvas.
+     Because canvas and surface are now the same value, borders do all the work
+     of separating a card from the page. `--line` is therefore a shade stronger
+     than it would need to be against a tinted background — drop its contrast
+     and every card silently dissolves. */
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --raised: #f2f5f9;
+  --line: #dbe2ec;
+  --line-strong: #bcc7d6;
+
+  /* Text */
+  --ink: #0d141c;
+  --ink-muted: #56626f;
+  --ink-subtle: #8b95a3;
+
+  /* Medical red. Pantone 186-ish — the red on a hospital cross, not a warning
+     triangle. Reads as clinical rather than alarming at large sizes. */
+  --primary: #c8102e;
+  --primary-hover: #a50d26;
+  --primary-active: #86081e;
+  --primary-soft: #fdeef0;
+  --primary-line: #f5c6cd;
+  --on-primary: #ffffff;
+
+  /* Secondaries. Each has a solid tone and a tint for backgrounds. */
+  --blue: #1d63c9;
+  --blue-soft: #eaf1fc;
+  --purple: #6a45c0;
+  --purple-soft: #f1ecfb;
+  --green: #16794a;
+  --green-soft: #e6f4ec;
+  --pink: #bf3579;
+  --pink-soft: #fbecf4;
+  --amber: #b45309;
+  --amber-soft: #fdf0e3;
+  /* The streak bolt. Owner asked for yellow. */
+  --yellow: #f5c518;
+
+  /* Answer feedback. Deliberately not the brand red — a shade cooler and
+     darker, so a wrong answer never reads as a call to action. */
+  --correct: #16794a;
+  --correct-soft: #e6f4ec;
+  --wrong: #b3182f;
+  --wrong-soft: #fceef0;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-line: var(--primary-line);
+  --color-on-primary: var(--on-primary);
+
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-yellow: var(--yellow);
+
+  --color-correct: var(--correct);
+  --color-correct-soft: var(--correct-soft);
+  --color-wrong: var(--wrong);
+  --color-wrong-soft: var(--wrong-soft);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/**
+ * Corner sizes. One scale for the whole app:
+ *
+ *   rounded-sm      2px   hairlines, small details
+ *   rounded-lg/xl  10px   buttons, inputs, chips, small tiles
+ *   rounded-card   16px   cards and panels
+ *   rounded-2xl    20px   big cards, chat bubbles
+ *   rounded-sheet  28px   sheets and pop-ups
+ *   rounded-full          circles stay circles
+ *
+ * Not `inline`, so each class reads a variable — which is what lets the
+ * squircle block below enlarge them all in one place.
+ */
+@theme {
+  --radius-sm: 2px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --radius-card: 16px;
+  --radius-2xl: 20px;
+  --radius-sheet: 28px;
+  --radius-node: 28px;
+}
+
+/**
+ * Text sizes. One scale, and at most four of them on any one screen:
+ *
+ *   text-xs / eyebrow  12   labels, hints, captions
+ *   text-sm            14   secondary text
+ *   text-base          16   body, buttons (the default)
+ *   text-lg / xl       20   titles, question stems
+ *   text-2xl           28   screen headings, scores
+ *   text-3xl to 5xl    40   the one big number on a result
+ *
+ * Tailwind's in-between sizes (18, 24, 30, 36, 48) are folded onto this
+ * scale here, so no class can reach a size outside it.
+ */
+@theme {
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.1;
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 2.5rem;
+  --text-5xl--line-height: 1.1;
+}
+
+/**
+ * Squircle corners (the smooth, continuous corners iOS uses) where the
+ * browser can draw them. A squircle looks smaller than a round corner of the
+ * same size, so the sizes grow about 1.6× to look the same. Browsers without
+ * it keep the plain round corners above.
+ */
+@supports (corner-shape: squircle) {
+  :root {
+    --radius-lg: 16px;
+    --radius-xl: 16px;
+    --radius-card: 26px;
+    --radius-2xl: 32px;
+    --radius-sheet: 45px;
+    --radius-node: 45px;
+  }
+
+  [class*="rounded-lg"],
+  [class*="rounded-xl"],
+  [class*="rounded-card"],
+  [class*="rounded-2xl"],
+  [class*="rounded-t-sheet"],
+  [class*="rounded-sheet"] {
+    corner-shape: squircle;
+  }
+}
+
+/**
+ * How far the topic path swings left and right.
+ *
+ * The winding offsets are absolute pixels, which reads well at 768px and
+ * pushes nodes clean off a 390px phone. Scaling them through one variable
+ * keeps the shape of the curve — the rhythm is the point — while fitting the
+ * viewport, rather than flattening the path to a column on small screens.
+ */
+:root {
+  --path-swing: 0.28;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --path-swing: 1;
+  }
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  /* Nothing in this app is meant to scroll sideways. `clip` rather than
+     `hidden` because `hidden` makes the body a scroll container, which breaks
+     every `position: sticky` header inside it. */
+  overflow-x: clip;
+  /* Previously hard-coded to Arial, which silently overrode the Geist font
+     loaded in the root layout. */
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/**
+ * The chunky extruded button from the reference: a solid bottom edge that
+ * compresses when pressed. Applied via a utility class rather than repeated
+ * as six Tailwind classes on every button.
+ */
+@utility btn-raised {
+  box-shadow: 0 4px 0 0 var(--tw-shadow-color, currentColor);
+  /* Bottoms out quickly, comes back up on the shared spring. The timing lives
+     in the Motion section below so every pressable thing shares it. */
+
+  &:active:not(:disabled) {
+    box-shadow: 0 1px 0 0 var(--tw-shadow-color, currentColor);
+    transform: translateY(3px);
+  }
+}
+
+/**
+ * Buttons. Every button in the app is `btn` plus one kind, and optionally one
+ * size — so they all share one height, one weight and one corner.
+ *
+ *   kinds   btn-primary    the main action on a screen: solid red, raised
+ *           btn-secondary  the other actions: white, outlined, raised
+ *           btn-danger     deleting, stopping a recording
+ *           btn-quiet      low-stakes text actions ("Read it again")
+ *           btn-tint       a button sitting on a coloured card
+ *   sizes   (default)      48px tall, 16px bold
+ *           btn-sm         36px tall, 14px bold, for buttons inside rows
+ *           btn-icon       square, for a button that is only an icon
+ *
+ * Every button fills its container. Buttons sharing a row split it evenly.
+ * Only these keep their own width:
+ *           btn-icon       icon-only squares
+ *           btn-quiet      text actions such as the "< Learn" back link
+ *           btn-chip       status pills in the top bar (the streak)
+ *
+ * Margins stay on the element: `mt-6`.
+ */
+@utility btn-chip {
+  flex-shrink: 0;
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+
+  &:not(.btn-icon, .btn-quiet, .btn-chip) {
+    width: 100%;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-sm {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  font-size: var(--text-sm);
+}
+
+@utility btn-icon {
+  padding: 0;
+  aspect-ratio: 1;
+  min-width: 3rem;
+
+  /* Stays square whatever size or kind it is combined with. */
+  &.btn-sm,
+  &.btn-quiet {
+    padding: 0;
+  }
+
+  &.btn-sm {
+    min-width: 2.25rem;
+  }
+}
+
+/* The raised kinds sit on a solid edge and bottom out when pressed. */
+@utility btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 4px 0 0 var(--primary-active);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--primary-hover);
+    }
+  }
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: 0 1px 0 0 var(--primary-active);
+    transform: translateY(3px);
+  }
+}
+
+@utility btn-secondary {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  box-shadow: 0 4px 0 0 var(--line);
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: var(--raised);
+      border-color: var(--line-strong);
+    }
+  }
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: 0 1px 0 0 var(--line);
+    transform: translateY(3px);
+  }
+}
+
+@utility btn-danger {
+  background-color: var(--wrong);
+  color: var(--on-primary);
+  box-shadow: 0 4px 0 0 var(--primary-active);
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: 0 1px 0 0 var(--primary-active);
+    transform: translateY(3px);
+  }
+}
+
+@utility btn-quiet {
+  background-color: transparent;
+  color: var(--ink-muted);
+  padding-inline: 0.5rem;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      color: var(--ink);
+      background-color: var(--raised);
+    }
+  }
+}
+
+/* The main action on a red card: white with red text. */
+@utility btn-inverse {
+  background-color: var(--on-primary);
+  color: var(--primary);
+  box-shadow: 0 4px 0 0 rgb(0 0 0 / 0.18);
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow: 0 1px 0 0 rgb(0 0 0 / 0.18);
+    transform: translateY(3px);
+  }
+}
+
+@utility btn-tint {
+  background-color: rgb(0 0 0 / 0.2);
+  color: inherit;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      background-color: rgb(0 0 0 / 0.3);
+    }
+  }
+}
+
+/**
+ * The physical node button: sits on a solid edge and bottoms out when pressed.
+ *
+ * Every node gets this, locked ones included — the click opens a card either
+ * way, so the button must feel like it did something. The edge colour comes
+ * from `--node-edge`, set per status by the component, so the depths live here
+ * rather than as arbitrary shadow values scattered across a status table.
+ */
+@utility node-press {
+  box-shadow: 0 5px 0 0 var(--node-edge);
+
+  &:active {
+    box-shadow: 0 0 0 0 var(--node-edge);
+    transform: translateY(5px);
+  }
+}
+
+/**
+ * The half-press under the cursor. Added only to nodes that lead somewhere:
+ * hover is the affordance that promises navigation, and a locked node cannot
+ * keep that promise.
+ *
+ * Split from `node-press` rather than duplicated into a second full utility,
+ * because when the two were written separately they drifted — the locked
+ * variant lost its depth entirely and nothing caught it.
+ *
+ * Mouse only. A phone keeps the last-tapped thing "hovered", which left the
+ * node stuck half-pressed instead of springing back up.
+ */
+@utility node-hover {
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 2px 0 0 var(--node-edge);
+      transform: translateY(3px);
+    }
+  }
+}
+
+/**
+ * A node's card stays centred on the column however far its node has swung off
+ * it; the arrow moves the opposite way so it still points at the node.
+ *
+ * Both read `--node-offset`, which the list item that does the swinging
+ * publishes alongside its own `left`. So the card never has to be told where on
+ * the path it sits — it inherits the answer.
+ *
+ * The default of `0px` matters: it keeps a card that is used outside a swung
+ * path centred rather than collapsing the `calc` to invalid and dropping the
+ * whole declaration.
+ *
+ * These are plain classes rather than Tailwind's `translate-x-*` because
+ * Tailwind v4 composes `transform` out of several custom properties. A
+ * hand-written `transform` mixed in with those does not merge with them — one
+ * simply overwrites the other — so the two must not be combined on one element.
+ * That is also why the arrow's rotation is written out here instead of being
+ * left to `rotate-45`.
+ */
+.node-card {
+  transform: translateX(calc(-50% - var(--node-offset, 0px)));
+}
+
+.node-card-arrow {
+  transform: translateX(calc(-50% + var(--node-offset, 0px))) rotate(45deg);
+}
+
+/** Eyebrow labels — the small all-caps text above a heading. */
+@utility eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
